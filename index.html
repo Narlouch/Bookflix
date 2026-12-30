@@ -2,135 +2,106 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#14111f">
-  <title>Bookflix - Ma bibliothèque numérique</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #14111f;
-      color: white;
-    }
-    header {
-      padding: 25px 6%;
-      background: #211b32;
-      border-bottom: 2px solid #e34b83;
-    }
-    h1 { color: #ff5c9a; margin: 0; }
-    header p { color: #c9c2d5; }
-    main { padding: 30px 6%; }
-    .add {
-      background: #292239;
-      padding: 22px;
-      border-radius: 14px;
-      margin-bottom: 30px;
-    }
-    input, select, button {
-      padding: 12px;
-      border-radius: 8px;
-      border: none;
-      margin: 5px 3px;
-      font-size: 15px;
-    }
-    input { max-width: 100%; }
-    button {
-      background: #e34b83;
-      color: white;
-      cursor: pointer;
-    }
-    button:hover { background: #c72f6b; }
-    .books {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 18px;
-    }
-    .book {
-      background: #292239;
-      padding: 20px;
-      border-radius: 12px;
-      overflow-wrap: anywhere;
-    }
-    .book h3 { color: #ff80ad; }
-    .book small { color: #c9c2d5; }
-    .delete { background: #6d314b; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14111f">
+<title>BOOKFLIX - Ma bibliothèque</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14111f;color:white;font-family:Arial,sans-serif}
+header{padding:28px 6%;background:#211b32;border-bottom:3px solid #e34b83}
+h1{color:#ff5c9a;margin:0;font-size:30px}
+header p{color:#c9c2d5}
+main{padding:25px 6%;max-width:1100px;margin:auto}
+.add{background:#292239;padding:22px;border-radius:14px;margin-bottom:30px}
+input,select,button{padding:13px;border:0;border-radius:8px;margin:5px;font-size:15px}
+input{max-width:100%;width:220px}
+button{background:#e34b83;color:white;cursor:pointer}
+button:hover{background:#c72f6b}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.book{background:#292239;padding:20px;border-radius:12px;overflow-wrap:anywhere}
+.book h3{color:#ff80ad}
+.book small{color:#c9c2d5}
+.delete{background:#6d314b}
+.empty{color:#c9c2d5;padding:20px 0}
+</style>
 </head>
 <body>
-  <header>
-    <h1>📚 BOOKFLIX</h1>
-    <p>Ma bibliothèque numérique</p>
-  </header>
+<header>
+<h1>📚 BOOKFLIX</h1>
+<p>Ma bibliothèque numérique</p>
+</header>
+<main>
+<section class="add">
+<h2>Ajouter un livre</h2>
+<input id="title" placeholder="Titre du livre">
+<input id="author" placeholder="Nom de l'auteur">
+<select id="status">
+<option>À lire</option>
+<option>En cours</option>
+<option>Terminé</option>
+</select>
+<button onclick="addBook()">+ Ajouter à ma bibliothèque</button>
+</section>
+<h2>Ma bibliothèque</h2>
+<p id="count">0 livre</p>
+<div class="books" id="books"></div>
+</main>
+<script>
+let books=JSON.parse(localStorage.getItem("bookflix-books")||"[]");
 
-  <main>
-    <section class="add">
-      <h2>Ajouter un livre</h2>
-      <input id="title" placeholder="Titre du livre">
-      <input id="author" placeholder="Nom de l'auteur">
-      <select id="status">
-        <option value="À lire">À lire</option>
-        <option value="En cours">En cours</option>
-        <option value="Terminé">Terminé</option>
-      </select>
-      <button onclick="addBook()">Ajouter à ma bibliothèque</button>
-    </section>
+function save(){
+localStorage.setItem("bookflix-books",JSON.stringify(books));
+}
 
-    <h2>Ma bibliothèque</h2>
-    <div class="books" id="books"></div>
-  </main>
+function display(){
+const area=document.getElementById("books");
+area.innerHTML="";
+document.getElementById("count").textContent=books.length+" livre(s)";
+if(books.length===0){
+area.innerHTML='<p class="empty">Ta bibliothèque est vide. Ajoute ton premier livre ! 📖</p>';
+return;
+}
+books.forEach((book,index)=>{
+const card=document.createElement("article");
+card.className="book";
+const title=document.createElement("h3");
+title.textContent="📖 "+book.title;
+const author=document.createElement("p");
+author.textContent="Auteur : "+book.author;
+const status=document.createElement("small");
+status.textContent="Statut : "+book.status;
+const remove=document.createElement("button");
+remove.className="delete";
+remove.textContent="Supprimer";
+remove.onclick=()=>{
+if(confirm("Supprimer ce livre ?")){
+books.splice(index,1);
+save();
+display();
+}
+};
+card.append(title,author,status,document.createElement("br"),remove);
+area.appendChild(card);
+});
+}
 
-  <script>
-    let books = JSON.parse(localStorage.getItem("bookflix-books") || "[]");
+function addBook(){
+const title=document.getElementById("title").value.trim();
+const author=document.getElementById("author").value.trim();
+const status=document.getElementById("status").value;
+if(!title||!author){
+alert("Merci de remplir le titre et l'auteur.");
+return;
+}
+books.push({title,author,status});
+save();
+display();
+document.getElementById("title").value="";
+document.getElementById("author").value="";
+}
 
-    function save() {
-      localStorage.setItem("bookflix-books", JSON.stringify(books));
-    }
-
-    function display() {
-      const area = document.getElementById("books");
-      area.innerHTML = "";
-      books.forEach((book, index) => {
-        const card = document.createElement("article");
-        card.className = "book";
-        const title = document.createElement("h3");
-        title.textContent = "📖 " + book.title;
-        const author = document.createElement("p");
-        author.textContent = "Auteur : " + book.author;
-        const status = document.createElement("small");
-        status.textContent = "Statut : " + book.status;
-        const remove = document.createElement("button");
-        remove.className = "delete";
-        remove.textContent = "Supprimer";
-        remove.onclick = () => {
-          books.splice(index, 1);
-          save();
-          display();
-        };
-        card.append(title, author, status, document.createElement("br"), remove);
-        area.appendChild(card);
-      });
-    }
-
-    function addBook() {
-      const title = document.getElementById("title").value.trim();
-      const author = document.getElementById("author").value.trim();
-      const status = document.getElementById("status").value;
-
-      if (!title || !author) {
-        alert("Merci de remplir le titre et l'auteur.");
-        return;
-      }
-
-      books.push({ title, author, status });
-      save();
-      display();
-      document.getElementById("title").value = "";
-      document.getElementById("author").value = "";
-    }
-
-    display();
-  </script>
+display();
+</script>
 </body>
 </html>
