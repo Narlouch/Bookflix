@@ -1446,11 +1446,35 @@ let filtresGenresActifs = [];
 let filtresSousGenresActifs = [];
 
   window.BookflixSync = {
+
   lireDonnees: () => ({
     livres,
     genres: genresDisponibles,
     sousGenres: sousGenresDisponibles
-  })
+  }),
+
+  chargerDonneesFirebase: async () => {
+
+    const donnees = await window.lireBibliothequeFirebase();
+
+    if (!donnees) {
+      throw new Error("Aucune bibliothèque trouvée dans Firebase.");
+    }
+
+    if (
+      !Array.isArray(donnees.livres) ||
+      donnees.livres.length !== 208 ||
+      !Array.isArray(donnees.genres) ||
+      donnees.genres.length !== 12 ||
+      !Array.isArray(donnees.sousGenres) ||
+      donnees.sousGenres.length !== 12
+    ) {
+      throw new Error("Vérification des données échouée. Chargement annulé.");
+    }
+
+    return donnees;
+  }
+
 };
 
 /* =====================================================
