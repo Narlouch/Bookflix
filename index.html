@@ -3814,8 +3814,8 @@ document.addEventListener("DOMContentLoaded", demarrer);
 // =====================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  
-  // Conteneur des boutons Firebase dans le bandeau supérieur
+
+  // Conteneur des boutons Firebase
   const zoneFirebase = document.createElement("div");
 
   zoneFirebase.style.cssText = `
@@ -3853,31 +3853,18 @@ document.addEventListener("DOMContentLoaded", () => {
     font-weight:bold;
   `;
 
-  // Ajouter les deux boutons dans le bandeau supérieur
   zoneFirebase.appendChild(bouton);
   zoneFirebase.appendChild(boutonDeconnexion);
 
-  document.querySelector("header").appendChild(zoneFirebase);
-  
-  // Bouton déconnexion
-  const boutonDeconnexion = document.createElement("button");
-  boutonDeconnexion.textContent = "Déconnexion Firebase";
+  // Recherche du bandeau supérieur
+  const bandeau = document.querySelector("header");
 
-  boutonDeconnexion.style.cssText = `
-    position:fixed;
-    bottom:20px;
-    right:205px;
-    z-index:9999;
-    padding:12px 18px;
-    background:#a83232;
-    color:#ffffff;
-    border:0;
-    border-radius:10px;
-    cursor:pointer;
-    font-weight:bold;
-  `;
+  if (!bandeau) {
+    console.error("Bandeau supérieur introuvable.");
+    return;
+  }
 
-  document.body.appendChild(boutonDeconnexion);
+  bandeau.appendChild(zoneFirebase);
 
   // Fenêtre de connexion
   const fenetre = document.createElement("div");
@@ -3996,7 +3983,6 @@ document.addEventListener("DOMContentLoaded", () => {
       message.textContent = "Connexion en cours...";
 
       try {
-
         await window.connecterBookflix(email, motDePasse);
 
         message.style.color = "#167a35";
@@ -4009,11 +3995,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 1200);
 
       } catch (erreur) {
-
         message.style.color = "#c00000";
         message.textContent =
           "Échec de connexion : " + erreur.message;
-
       }
     });
 
@@ -4021,23 +4005,20 @@ document.addEventListener("DOMContentLoaded", () => {
   boutonDeconnexion.addEventListener("click", async () => {
 
     try {
-
       await window.deconnecterBookflix();
 
       fenetre.style.display = "none";
-
       bouton.textContent = "Connexion Firebase";
 
       alert("Vous êtes déconnecté de Firebase.");
 
     } catch (erreur) {
-
       alert("Erreur de déconnexion : " + erreur.message);
-
     }
   });
 
 });
+
 
 /* =====================================================
 FIN DU SCRIPT BOOKFLIX
