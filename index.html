@@ -3815,11 +3815,16 @@ import { initializeApp } from
 
 import {
   getAuth,
-  signInWithEmailAndPassword
+  signInWithEmailAndPassword,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
-import { getFirestore } from
-"https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyABP7D22XTK-AzGwbWciO4qs-Nv2mMSLKo",
@@ -3833,7 +3838,27 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 console.log("Firebase connecté !");
+
+// Connexion manuelle de l'utilisateur.
+window.connecterBookflix = async function(email, motDePasse) {
+  return await signInWithEmailAndPassword(auth, email, motDePasse);
+};
+
+// Accès à la bibliothèque de l'utilisateur connecté.
+window.lireBibliothequeFirebase = async function() {
+  if (!auth.currentUser) {
+    throw new Error("Utilisateur non connecté");
+  }
+
+  const reference = doc(db, "bibliotheques", auth.currentUser.uid);
+  const resultat = await getDoc(reference);
+
+  return resultat.exists() ? resultat.data() : null;
+};
+
 </script>
+
+
 
 
 </body>
