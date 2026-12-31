@@ -3808,24 +3808,33 @@ FIN DU SCRIPT BOOKFLIX
 ===================================================== */
 </script>
 
+
 <script type="module">
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
 import { getFirestore } from
 "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyABP7D22XTK-AzGwbWciO4qs-Nv2mMSLKo",
+  authDomain: "bookflix-dd611.firebaseapp.com",
   projectId: "bookflix-dd611",
   appId: "1:367741213483:web:8c5917069d9db77c97c36e"
 };
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
 
 console.log("Firebase connecté !");
 </script>
+
 
 </body>
 </html>
