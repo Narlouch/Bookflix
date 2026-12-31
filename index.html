@@ -1445,7 +1445,84 @@ let urlApercuPhotoPersonnelle = null;
 let filtresGenresActifs = [];
 let filtresSousGenresActifs = [];
 
-  window.BookflixSync = {
+window.BookflixSync = {
+  _ecritureEnCours: false,
+  _enAttente: null,
+  _dernierTimestampLocal: 0,
+
+  lireDonnees: () => ({
+    livres,
+    genres: genresDisponibles,
+    sousGenres: sousGenresDisponibles
+  }),
+
+  chargerDonneesFirebase: async () => {
+    const donnees = await window.lireBibliothequeFirebase();
+
+    if (!donnees) {
+      throw new Error("Aucune bibliothèque trouvée dans Firebase.");
+    }
+
+    if (
+      !Array.isArray(donnees.livres) ||
+      donnees.livres.length !== 208 ||
+      !Array.isArray(donnees.genres) ||
+      donnees.genres.length !== 12 ||
+      !Array.isArray(donnees.sousGenres) ||
+      donnees.sousGenres.length !== 12
+    ) {
+      throw new Error("Vérification des données échouée. Chargement annulé.");
+    }
+
+    return donnees;
+  },
+
+  sauvegarderFirebase: async (payload) => {
+    if (window.BookflixSync._ecritureEnCours) {
+      window.BookflixSync._enAttente = payload;
+      return;
+    }
+
+    window.BookflixSync._ecritureEnCours = true;
+    try {
+      const maintenant = Date.now();
+      window.BookflixSync._dernierTimestampLocal = maintenant;
+
+      await window.sauvegarderBibliothequeFirebase({
+        ...payload,
+        updatedAt: maintenant,
+        sourceDeviceId: window.BookflixDeviceId || "unknown"
+      });
+    } finally {
+      window.BookflixSync._ecritureEnCours = false;
+      const suivant = window.BookflixSync._enAttente;
+      window.BookflixSync._enAttente = null;
+      if (suivant) {
+        await window.BookflixSync.sauvegarderFirebase(suivant);
+      }
+    }
+  }
+};
+
+window.addEventListener("bookflix-firebase-update", (event) => {
+  const donnees = event.detail;
+  if (!donnees || !Array.isArray(donnees.livres)) return;
+
+  livres = donnees.livres;
+  if (Array.isArray(donnees.genres)) genresDisponibles = donnees.genres;
+  if (Array.isArray(donnees.sousGenres)) sousGenresDisponibles = donnees.sousGenres;
+
+  if (typeof sauvegarderLocal === "function") {
+    sauvegarderLocal();
+  }
+
+  if (typeof afficherBibliotheque === "function") {
+    afficherBibliotheque();
+  } else if (typeof render === "function") {
+    render();
+  }
+});
+
 
   lireDonnees: () => ({
     livres,
