@@ -3815,7 +3815,6 @@ FIN DU SCRIPT BOOKFLIX
 ===================================================== */
 </script>
 
-
 <script type="module">
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
@@ -3844,7 +3843,42 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-  window.transférerBookflixVersFirebase = async function() {
+// État de connexion Firebase
+window.bookflixUtilisateurConnecte = false;
+
+onAuthStateChanged(auth, (utilisateur) => {
+  window.bookflixUtilisateurConnecte = !!utilisateur;
+
+  console.log(
+    utilisateur
+      ? "Utilisateur connecté à Firebase."
+      : "Utilisateur non connecté à Firebase."
+  );
+
+  window.dispatchEvent(new Event("bookflix-auth-change"));
+});
+
+console.log("Firebase connecté !");
+
+// Connexion manuelle
+window.connecterBookflix = async function(email, motDePasse) {
+  return await signInWithEmailAndPassword(auth, email, motDePasse);
+};
+
+// Lecture de la bibliothèque Firebase
+window.lireBibliothequeFirebase = async function() {
+  if (!auth.currentUser) {
+    throw new Error("Utilisateur non connecté.");
+  }
+
+  const reference = doc(db, "bibliotheques", auth.currentUser.uid);
+  const resultat = await getDoc(reference);
+
+  return resultat.exists() ? resultat.data() : null;
+};
+
+// Transfert volontaire et protégé
+window.transférerBookflixVersFirebase = async function() {
 
   if (!auth.currentUser) {
     throw new Error("Veuillez vous connecter à Firebase.");
@@ -3858,6 +3892,15 @@ const db = getFirestore(app);
 
   if (donnees.livres.length === 0) {
     throw new Error("La bibliothèque locale est vide. Transfert annulé.");
+  }
+
+  if (!Array.isArray(donnees.genres) ||
+      !Array.isArray(donnees.sousGenres)) {
+    throw new Error("Genres ou sous-genres introuvables. Transfert annulé.");
+  }
+
+  if (donnees.livres.length !== 208) {
+    throw new Error("Les 208 livres attendus ne sont pas présents. Transfert annulé.");
   }
 
   const reference = doc(db, "bibliotheques", auth.currentUser.uid);
@@ -3879,30 +3922,8 @@ const db = getFirestore(app);
 
   return donnees.livres.length;
 };
-  
-console.log("Firebase connecté !");
-
-// Connexion manuelle de l'utilisateur.
-window.connecterBookflix = async function(email, motDePasse) {
-  return await signInWithEmailAndPassword(auth, email, motDePasse);
-};
-
-// Accès à la bibliothèque de l'utilisateur connecté.
-window.lireBibliothequeFirebase = async function() {
-  if (!auth.currentUser) {
-    throw new Error("Utilisateur non connecté");
-  }
-
-  const reference = doc(db, "bibliotheques", auth.currentUser.uid);
-  const resultat = await getDoc(reference);
-
-  return resultat.exists() ? resultat.data() : null;
-};
 
 </script>
-
-
-
 
 </body>
 </html>
