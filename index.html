@@ -3813,11 +3813,14 @@ document.addEventListener("DOMContentLoaded", demarrer);
 // =====================================================
 
 // =====================================================
-// FENÊTRE DE CONNEXION FIREBASE
+
+// =====================================================
+// CONNEXION ET DECONNEXION FIREBASE
 // =====================================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
+  // Bouton connexion
   const bouton = document.createElement("button");
   bouton.textContent = "Connexion Firebase";
 
@@ -3837,6 +3840,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.body.appendChild(bouton);
 
+  // Bouton déconnexion
+  const boutonDeconnexion = document.createElement("button");
+  boutonDeconnexion.textContent = "Déconnexion Firebase";
+
+  boutonDeconnexion.style.cssText = `
+    position:fixed;
+    bottom:20px;
+    right:205px;
+    z-index:9999;
+    padding:12px 18px;
+    background:#a83232;
+    color:#ffffff;
+    border:0;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+  `;
+
+  document.body.appendChild(boutonDeconnexion);
+
+  // Fenêtre de connexion
   const fenetre = document.createElement("div");
 
   fenetre.style.cssText = `
@@ -3861,93 +3885,60 @@ document.addEventListener("DOMContentLoaded", () => {
       box-sizing:border-box;
     ">
 
-      <h2 style="color:#263b68;">
-        Connexion Bookflix
-      </h2>
+      <h2 style="color:#263b68;">Connexion Bookflix</h2>
 
       <form id="bookflixFirebaseForm">
 
-        <label style="color:#222222;">
-          Adresse e-mail
-        </label>
+        <label style="color:#222222;">Adresse e-mail</label>
 
-        <input
-          id="bookflixFirebaseEmail"
+        <input id="bookflixFirebaseEmail"
           type="email"
           required
           autocomplete="username"
           style="
-            display:block;
-            width:100%;
-            padding:12px;
-            margin:8px 0 16px;
-            box-sizing:border-box;
-            background:#ffffff;
-            color:#111111;
-            border:1px solid #888888;
-            border-radius:6px;
-          "
-        >
+            display:block;width:100%;padding:12px;
+            margin:8px 0 16px;box-sizing:border-box;
+            background:#ffffff;color:#111111;
+            border:1px solid #888888;border-radius:6px;
+          ">
 
-        <label style="color:#222222;">
-          Mot de passe
-        </label>
+        <label style="color:#222222;">Mot de passe</label>
 
-        <input
-          id="bookflixFirebasePassword"
+        <input id="bookflixFirebasePassword"
           type="password"
           required
           autocomplete="current-password"
           style="
-            display:block;
-            width:100%;
-            padding:12px;
-            margin:8px 0 16px;
-            box-sizing:border-box;
-            background:#ffffff;
-            color:#111111;
-            border:1px solid #888888;
-            border-radius:6px;
-          "
-        >
+            display:block;width:100%;padding:12px;
+            margin:8px 0 16px;box-sizing:border-box;
+            background:#ffffff;color:#111111;
+            border:1px solid #888888;border-radius:6px;
+          ">
 
-        <button
-          type="submit"
+        <button type="submit"
           style="
-            display:block;
-            width:100%;
-            padding:13px;
-            background:#263b68;
-            color:#ffffff;
-            border:0;
-            border-radius:8px;
-            font-weight:bold;
-            cursor:pointer;
-          "
-        >
+            width:100%;padding:13px;
+            background:#263b68;color:#ffffff;
+            border:0;border-radius:8px;
+            font-weight:bold;cursor:pointer;
+          ">
           Se connecter
         </button>
 
       </form>
 
-      <p
-        id="bookflixFirebaseMessage"
-        style="color:#222222;margin-top:15px;overflow-wrap:anywhere;"
-      ></p>
+      <p id="bookflixFirebaseMessage"
+        style="color:#222222;margin-top:15px;overflow-wrap:anywhere;">
+      </p>
 
-      <button
-        id="bookflixFirebaseFermer"
+      <button id="bookflixFirebaseFermer"
         type="button"
         style="
-          padding:10px 16px;
-          margin-top:8px;
-          background:#dddddd;
-          color:#222222;
-          border:1px solid #999999;
-          border-radius:7px;
+          padding:10px 16px;margin-top:8px;
+          background:#dddddd;color:#222222;
+          border:1px solid #999999;border-radius:7px;
           cursor:pointer;
-        "
-      >
+        ">
         Fermer
       </button>
 
@@ -3956,15 +3947,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.body.appendChild(fenetre);
 
+  // Ouvrir la fenêtre
   bouton.addEventListener("click", () => {
     fenetre.style.display = "flex";
   });
 
+  // Fermer la fenêtre
   document.getElementById("bookflixFirebaseFermer")
     .addEventListener("click", () => {
       fenetre.style.display = "none";
     });
 
+  // Connexion
   document.getElementById("bookflixFirebaseForm")
     .addEventListener("submit", async (event) => {
 
@@ -4002,8 +3996,27 @@ document.addEventListener("DOMContentLoaded", () => {
           "Échec de connexion : " + erreur.message;
 
       }
-
     });
+
+  // Déconnexion
+  boutonDeconnexion.addEventListener("click", async () => {
+
+    try {
+
+      await window.deconnecterBookflix();
+
+      fenetre.style.display = "none";
+
+      bouton.textContent = "Connexion Firebase";
+
+      alert("Vous êtes déconnecté de Firebase.");
+
+    } catch (erreur) {
+
+      alert("Erreur de déconnexion : " + erreur.message);
+
+    }
+  });
 
 });
 
