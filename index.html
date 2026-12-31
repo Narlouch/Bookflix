@@ -3809,6 +3809,113 @@ async function demarrer() {
 
 document.addEventListener("DOMContentLoaded", demarrer);
 
+  
+// =====================================================
+// FENÊTRE DE CONNEXION FIREBASE
+// =====================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const bouton = document.createElement("button");
+  bouton.textContent = "Connexion Firebase";
+  bouton.style.cssText =
+    "position:fixed;bottom:20px;right:20px;z-index:9999;" +
+    "padding:12px 18px;background:#263b68;color:white;" +
+    "border:0;border-radius:10px;cursor:pointer;";
+
+  document.body.appendChild(bouton);
+
+  const fenetre = document.createElement("div");
+
+  fenetre.style.cssText =
+    "display:none;position:fixed;inset:0;z-index:10000;" +
+    "background:rgba(0,0,0,.8);justify-content:center;" +
+    "align-items:center;padding:20px;";
+
+  fenetre.innerHTML = `
+    <div style="background:white;color:#222;padding:25px;
+      border-radius:14px;width:100%;max-width:380px;">
+
+      <h2>Connexion Bookflix</h2>
+
+      <form id="bookflixFirebaseForm">
+
+        <label>Adresse e-mail</label>
+        <input id="bookflixFirebaseEmail"
+          type="email" required autocomplete="username"
+          style="width:100%;padding:12px;margin:8px 0 16px;
+          box-sizing:border-box;">
+
+        <label>Mot de passe</label>
+        <input id="bookflixFirebasePassword"
+          type="password" required
+          autocomplete="current-password"
+          style="width:100%;padding:12px;margin:8px 0 16px;
+          box-sizing:border-box;">
+
+        <button type="submit"
+          style="width:100%;padding:12px;background:#263b68;
+          color:white;border:0;border-radius:8px;">
+          Se connecter
+        </button>
+
+      </form>
+
+      <p id="bookflixFirebaseMessage"
+        style="margin-top:15px;overflow-wrap:anywhere;"></p>
+
+      <button id="bookflixFirebaseFermer"
+        style="padding:10px;margin-top:8px;">
+        Fermer
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(fenetre);
+
+  bouton.addEventListener("click", () => {
+    fenetre.style.display = "flex";
+  });
+
+  document.getElementById("bookflixFirebaseFermer")
+    .addEventListener("click", () => {
+      fenetre.style.display = "none";
+    });
+
+  document.getElementById("bookflixFirebaseForm")
+    .addEventListener("submit", async (event) => {
+
+      event.preventDefault();
+
+      const email =
+        document.getElementById("bookflixFirebaseEmail").value;
+
+      const motDePasse =
+        document.getElementById("bookflixFirebasePassword").value;
+
+      const message =
+        document.getElementById("bookflixFirebaseMessage");
+
+      message.textContent = "Connexion en cours...";
+
+      try {
+        await window.connecterBookflix(email, motDePasse);
+
+        message.textContent = "Connexion Firebase réussie !";
+
+        document.getElementById("bookflixFirebasePassword").value = "";
+
+      } catch (erreur) {
+
+        message.textContent =
+          "Échec de connexion : " + erreur.message;
+
+      }
+    });
+
+});
+
 
 /* =====================================================
 FIN DU SCRIPT BOOKFLIX
