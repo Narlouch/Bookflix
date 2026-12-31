@@ -4176,7 +4176,8 @@ import {
   getFirestore,
   doc,
   getDoc,
-  setDoc
+  setDoc,
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -4190,8 +4191,47 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// État de connexion Firebase
+// Identifiant unique par appareil (évite qu'un appareil se réécrive en boucle)
+const deviceId =
+  localStorage.getItem("bookflix_device_id") ||
+  (() => {
+    const id = "dev_" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("bookflix_device_id", id);
+    return id;
+  })();
+
+window.BookflixDeviceId = deviceId;
 window.bookflixUtilisateurConnecte = false;
+
+let stopEcouteFirebase = null;
+
+function demarrerEcouteTempsReel(uid) {
+  if (typeof stopEcouteFirebase === "function") {
+    stopEcouteFirebase();
+    stopEcouteFirebase = null;
+  }
+
+  const reference = doc(db, "bibliotheques", uid);
+
+  stopEcouteFirebase = onSnapshot(reference, (snapshot) => {
+    if (!snapshot.exists()) return;
+
+    const donnees = snapshot.data();
+    if (!donnees || !Array.isArray(donnees.livres)) return;
+
+    // Ignore les snapshots déclenchés par cet appareil lui-même
+    if (donnees.sourceDeviceId === deviceId) return;
+
+    // Ignore les données plus vieilles que la dernière écriture locale
+    const tsDistants = Number(donnees.updatedAtMs || 0);
+    const tsLocal = Number(window.BookflixSync?._dernierTimestampLocal || 0);
+    if (tsDistants && tsDistants <= tsLocal) return;
+
+    window.dispatchEvent(
+      new CustomEvent("bookflix-firebase-update", { detail: donnees })
+    );
+  });
+}
 
 onAuthStateChanged(auth, (utilisateur) => {
   window.bookflixUtilisateurConnecte = !!utilisateur;
@@ -4202,55 +4242,44 @@ onAuthStateChanged(auth, (utilisateur) => {
       : "Utilisateur non connecté à Firebase."
   );
 
+  if (utilisateur) {
+    demarrerEcouteTempsReel(utilisateur.uid);
+  } else if (typeof stopEcouteFirebase === "function") {
+    stopEcouteFirebase();
+    stopEcouteFirebase = null;
+  }
+
   window.dispatchEvent(new Event("bookflix-auth-change"));
 });
 
 console.log("Firebase connecté !");
 
-// Connexion manuelle
-// Connexion Firebase avec chargement automatique
+// Connexion manuelle avec chargement automatique
 window.connecterBookflix = async function(email, motDePasse) {
-
-  // Connexion au compte Firebase
-  const resultat = await signInWithEmailAndPassword(
-    auth,
-    email,
-    motDePasse
-  );
+  const resultat = await signInWithEmailAndPassword(auth, email, motDePasse);
 
   try {
-
-    // Chargement automatique de la bibliothèque
     const nombre = await window.chargerBibliothequeDepuisFirebase();
-
-    console.log(
-      "Bookflix : " + nombre + " livres chargés depuis Firebase."
-    );
-
+    console.log("Bookflix : " + nombre + " livres chargés depuis Firebase.");
     return resultat;
-
   } catch (erreur) {
-
-    console.error(
-      "Erreur de chargement Firebase :",
-      erreur
-    );
-
-    // On conserve la connexion mais on signale l'échec du chargement
+    console.error("Erreur de chargement Firebase :", erreur);
     throw new Error(
-      "Connexion réussie, mais chargement des livres impossible : "
-      + erreur.message
+      "Connexion réussie, mais chargement des livres impossible : " + erreur.message
     );
-
   }
 };
 
 // Déconnexion Firebase
 window.deconnecterBookflix = async function() {
+  if (typeof stopEcouteFirebase === "function") {
+    stopEcouteFirebase();
+    stopEcouteFirebase = null;
+  }
   await signOut(auth);
   return true;
 };
-  
+
 // Lecture de la bibliothèque Firebase
 window.lireBibliothequeFirebase = async function() {
   if (!auth.currentUser) {
@@ -4263,53 +4292,57 @@ window.lireBibliothequeFirebase = async function() {
   return resultat.exists() ? resultat.data() : null;
 };
 
-// Transfert volontaire et protégé
-window.transférerBookflixVersFirebase = async function() {
+// Sauvegarde automatique (merge pour ne pas écraser d'autres champs)
+window.sauvegarderBibliothequeFirebase = async function(payload) {
+  if (!auth.currentUser) {
+    throw new Error("Utilisateur non connecté.");
+  }
 
+  const reference = doc(db, "bibliotheques", auth.currentUser.uid);
+  const maintenant = Date.now();
+
+  await setDoc(
+    reference,
+    {
+      livres: payload.livres,
+      genres: payload.genres,
+      sousGenres: payload.sousGenres,
+      updatedAtMs: maintenant,
+      sourceDeviceId: deviceId,
+      dateSynchronisation: new Date(maintenant).toISOString()
+    },
+    { merge: true }
+  );
+};
+
+// Transfert initial volontaire et protégé
+window.transférerBookflixVersFirebase = async function() {
   if (!auth.currentUser) {
     throw new Error("Veuillez vous connecter à Firebase.");
   }
 
   const donnees = window.BookflixSync?.lireDonnees();
-
-  if (!donnees || !Array.isArray(donnees.livres)) {
-    throw new Error("Données Bookflix introuvables.");
+  if (!donnees || !Array.isArray(donnees.livres) || donnees.livres.length === 0) {
+    throw new Error("Bibliothèque locale introuvable ou vide.");
   }
 
-  if (donnees.livres.length === 0) {
-    throw new Error("La bibliothèque locale est vide. Transfert annulé.");
-  }
-
-  if (!Array.isArray(donnees.genres) ||
-      !Array.isArray(donnees.sousGenres)) {
-    throw new Error("Genres ou sous-genres introuvables. Transfert annulé.");
-  }
-
-  if (donnees.livres.length !== 208) {
-    throw new Error("Les 208 livres attendus ne sont pas présents. Transfert annulé.");
+  if (!Array.isArray(donnees.genres) || !Array.isArray(donnees.sousGenres)) {
+    throw new Error("Genres ou sous-genres introuvables.");
   }
 
   const reference = doc(db, "bibliotheques", auth.currentUser.uid);
-
   const existant = await getDoc(reference);
-
   if (existant.exists()) {
     throw new Error(
       "Une bibliothèque existe déjà dans Firebase. Aucun remplacement effectué."
     );
   }
 
-  await setDoc(reference, {
-    livres: donnees.livres,
-    genres: donnees.genres,
-    sousGenres: donnees.sousGenres,
-    dateSynchronisation: new Date().toISOString()
-  });
-
+  await window.sauvegarderBibliothequeFirebase(donnees);
   return donnees.livres.length;
 };
-
 </script>
 
+  
 </body>
 </html>
