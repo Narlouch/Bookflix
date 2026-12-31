@@ -3,105 +3,3811 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#14111f">
-<title>BOOKFLIX - Ma bibliothèque</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookflix</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#14111f;color:white;font-family:Arial,sans-serif}
-header{padding:28px 6%;background:#211b32;border-bottom:3px solid #e34b83}
-h1{color:#ff5c9a;margin:0;font-size:30px}
-header p{color:#c9c2d5}
-main{padding:25px 6%;max-width:1100px;margin:auto}
-.add{background:#292239;padding:22px;border-radius:14px;margin-bottom:30px}
-input,select,button{padding:13px;border:0;border-radius:8px;margin:5px;font-size:15px}
-input{max-width:100%;width:220px}
-button{background:#e34b83;color:white;cursor:pointer}
-button:hover{background:#c72f6b}
-.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
-.book{background:#292239;padding:20px;border-radius:12px;overflow-wrap:anywhere}
-.book h3{color:#ff80ad}
-.book small{color:#c9c2d5}
-.delete{background:#6d314b}
-.empty{color:#c9c2d5;padding:20px 0}
+:root {
+  --bg:#141414;
+  --surface:#202020;
+  --hover:#303030;
+  --text:#fff;
+  --muted:#aaa;
+  --accent:#e50914;
+  --ok:#2ecc71;
+  --warn:#f39c12;
+  --border:rgba(255,255,255,.13);
+}
+
+*, *::before, *::after {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding-bottom:60px;
+}
+
+button,input,textarea,select {
+  font:inherit;
+  color:inherit;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:9px 12px;
+}
+
+button,.btn-file {
+  cursor:pointer;
+  font-weight:600;
+  transition:.2s;
+}
+
+button:hover,.btn-file:hover {
+  background:var(--hover);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.card:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+.btn-primary {
+  background:var(--accent);
+  border-color:var(--accent);
+}
+
+.btn-primary:hover { background:#f6121d; }
+.btn-danger { color:#ffb3b7; border-color:#a33; }
+.btn-ghost { background:transparent; font-size:.85rem; }
+
+header {
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 4%;
+  background:rgba(15,15,15,.96);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(8px);
+}
+
+.brand {
+  color:var(--accent);
+  font-size:1.8rem;
+  font-weight:900;
+  letter-spacing:.08em;
+}
+
+.controls,.toolbar,.toolbar-group {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+
+.controls { flex:1; justify-content:flex-end; }
+.search-box { flex:1; min-width:190px; }
+
+.btn-file {
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:9px 12px;
+}
+
+.toolbar {
+  justify-content:space-between;
+  margin:16px 4% 0;
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+.toolbar-group { justify-content:flex-end; }
+
+.banner {
+  display:none;
+  margin:14px 4% 0;
+  padding:12px 16px;
+  border-radius:8px;
+}
+
+.banner.show { display:block; }
+.banner.error { background:#541c20; border:1px solid var(--accent); }
+.banner.warning { background:#493619; border:1px solid var(--warn); }
+
+.section {
+  margin-top:24px;
+  padding:6px 0 0 4%;
+}
+
+.section h2 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:1.2rem;
+  margin-bottom:12px;
+}
+
+.count { color:var(--muted); font-size:.85rem; font-weight:400; }
+
+.row {
+  display:flex;
+  gap:18px;
+  overflow-x:auto;
+  padding:24px 4% 32px 0;
+  scrollbar-width:thin;
+  overscroll-behavior-x:contain;
+}
+
+.grid-search {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  gap:24px;
+  padding:22px 4% 16px 0;
+}
+
+.card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  flex:0 0 195px;
+  aspect-ratio:2/3;
+  padding:12px;
+  overflow:hidden;
+  cursor:pointer;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:linear-gradient(155deg,#303030,#141414);
+  transform-origin:center;
+  transition:transform .22s,box-shadow .22s;
+}
+
+.grid-search .card { flex:unset; }
+
+.card:hover,.card:focus-visible {
+  transform:scale(1.15);
+  z-index:20;
+  box-shadow:0 20px 40px #000;
+  border-color:#aaa;
+}
+
+.cover-img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:0;
+}
+
+.card::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 40%,rgba(0,0,0,.95));
+}
+
+.card-top,.card-bottom {
+  position:relative;
+  z-index:2;
+}
+
+.card-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+}
+
+.badges-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.card-top > .badge:last-child {
+  justify-self: end;
+}
+
+.badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.badge {
+  display:inline-block;
+  padding:3px 7px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:rgba(0,0,0,.75);
+  color:#ccc;
+  font-size:.68rem;
+  white-space:nowrap;
+}
+
+.badge.ok { color:var(--ok); }
+.badge.warn { color:#ffd080; }
+.badge.subgenre { color:#85c1e9; }
+
+.card-title { font-size:.98rem; font-weight:800; line-height:1.25; }
+.card-author { color:#ddd; font-size:.82rem; margin-top:4px; }
+
+.synopsis {
+  display:none;
+  margin-top:8px;
+  font-size:.78rem;
+  line-height:1.4;
+}
+
+.card.no-cover .synopsis {
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.empty { color:var(--muted); padding:20px 4% 0 0; }
+
+dialog {
+  margin:auto;
+  width:min(640px,94vw);
+  max-height:92vh;
+  overflow:auto;
+  padding:24px;
+  color:var(--text);
+  background:#1b1b1b;
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+
+dialog::backdrop { background:rgba(0,0,0,.8); }
+
+#detailDialog { width:min(860px,94vw); }
+
+/* Fenêtre Ajouter / Modifier */
+#bookDialog {
+  width: min(1200px, 98vw);
+  max-height: none;
+  overflow: visible;
+}
+
+/* Sous-genres : affichage plus confortable */
+#fSousGenresContainer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 14px;
+  max-height: none;
+  overflow: visible;
+}
+#fSousGenresContainer label {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  gap: 6px;
+}
+
+#fSousGenresContainer label input {
+  flex-shrink: 0;
+}
+#fSousGenresContainer label {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  justify-content: start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+#fSousGenresContainer label input {
+  width: 15px;
+  height: 15px;
+  margin: 1px 0 0;
+}
+@media(max-width:680px) {
+  #fSousGenresContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#refinedSearchDialog {
+  width:min(1050px,94vw);
+  max-height:96vh;
+}
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-bottom:12px;
+  min-width:0;
+}
+
+.field label { color:var(--muted); font-size:.85rem; }
+
+.field-row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+#bookDialog .field-row {
+  grid-template-columns: 0.8fr 0.8fr;
+  max-width: 720px;
+}
+
+#bookDialog input,
+#bookDialog select {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Largeur des champs ISBN et URL */
+#bookDialog #fIsbn,
+#bookDialog #fCoverUrl {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+.field-inline { display:flex; align-items:center; gap:8px; }
+.field-inline select { flex:1; min-width:0; }
+
+
+
+.category-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+
+/* Alignement des champs Genre et Statut */
+#bookDialog .field-row > .field {
+  align-self: start;
+}
+
+#bookDialog .field-row > .field > label,
+#bookDialog .field-row > .field > .category-label-row {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+#bookDialog .category-label-row {
+  gap: 7px;
+}
+
+#bookDialog .category-label-row label {
+  line-height: normal;
+}
+
+#bookDialog #manageGenresBtn {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-label-row label {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.category-label-row .btn-category {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  min-width: 26px;
+  line-height: 1.3;
+}
+
+.btn-category {
+  padding:3px 10px;
+  min-width:30px;
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  font-size:1rem;
+  font-weight:700;
+}
+
+.btn-category:hover {
+  background:var(--accent);
+  border-color:var(--accent);
+}
+
+.category-manage-dialog {
+  width:min(460px,94vw);
+}
+
+/* Positionnement de la fenêtre de confirmation */
+#confirmDeleteDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 1000;
+}
+
+/* Listes compactes dans les fenêtres de gestion */
+
+#popupGenresList,
+#popupSousGenresList {
+  display:flex;
+  flex-direction:column;
+  flex-wrap:nowrap;
+  align-content:stretch;
+  width:100%;
+  max-height:220px;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+
+.form-layout {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-height:none;
+  overflow:visible;
+  padding-right:4px;
+}
+
+.form-section-title {
+  color:var(--accent);
+  font-size:.9rem;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+  padding-bottom:5px;
+  margin-bottom:10px;
+}
+
+.form-grid-preview {
+  display: grid !important;
+  grid-template-columns: 190px minmax(220px, 1fr) 150px !important;
+  gap: 15px;
+  width: 100%;
+  max-width: none;
+  align-items: start;
+}
+
+/* Largeur du bloc synopsis uniquement */
+
+/* Le synopsis occupe toute la largeur des deux premières colonnes */
+
+
+.preview-box,.detail-cover {
+  aspect-ratio:2/3;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  text-align:center;
+  padding:10px;
+  color:var(--muted);
+  background:#252525;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+
+.preview-box img,.detail-cover img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.detail-layout {
+  display:grid;
+  grid-template-columns:minmax(180px,260px) 1fr;
+  gap:25px;
+  align-items:start;
+}
+
+#dTitre { font-size:1.65rem; line-height:1.2; }
+#dSynopsis { line-height:1.65; color:#eee; }
+
+.modal-actions {
+  display:flex;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:18px;
+}
+
+
+
+
+
+.checkboxes-box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 14px;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Classement vertical en colonnes - Recherche affinée */
+
+#refinedGenresContainer,
+#refinedSousGenresContainer {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-flow:row;
+  gap:10px 18px;
+  max-height:none;
+  overflow:visible;
+}
+
+#refinedGenresContainer label,
+#refinedSousGenresContainer label {
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+  width:100%;
+  min-width:0;
+  gap:8px;
+}
+
+#refinedGenresContainer input,
+#refinedSousGenresContainer input {
+  flex-shrink:0;
+}
+#refinedGenresContainer label,
+#refinedSousGenresContainer label {
+  width: auto;
+  min-width: 0;
+}
+
+.checkboxes-box label {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.checkboxes-box input {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+
+
+
+.checkboxes-box label {
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  font-size:.82rem;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+}
+.tag-manage-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  margin-bottom:4px;
+  padding:4px 7px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  font-size:.78rem;
+}
+
+.tag-manage-item span:first-child {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.tag-manage-item button {
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#ffb3b7;
+  border-color:#a33;
+  font-size:1.1rem;
+  line-height:1;
+}
+
+.dupe-alert {
+  display:none;
+  margin-bottom:12px;
+  padding:10px;
+  color:#ffd080;
+  background:#493619;
+  border:1px solid var(--warn);
+  border-radius:8px;
+}
+
+.dupe-alert.show { display:block; }
+
+@media(max-width:680px) {
+
+  header {
+    align-items:flex-start;
+  }
+
+  .controls {
+    justify-content:flex-start;
+  }
+
+  .toolbar {
+    align-items:flex-start;
+  }
+
+  .checkboxes-box {
+    grid-template-columns:1fr;
+    max-height:260px;
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+
+  .field-row,
+  .form-grid-preview,
+  .detail-layout {
+    grid-template-columns:1fr;
+  }
+
+#bookDialog .form-grid-preview {
+  grid-template-columns: 1fr !important;
+}
+
+  .preview-box,
+  .detail-cover {
+    max-width:200px;
+    height:260px;
+    margin:auto;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform:scale(1.06);
+  }
+
+}
+/* CORRECTION LARGEUR ZONE COUVERTURE */
+
+#bookDialog 
+
+
+.form-grid-preview > .field {
+  min-width: 0;
+}
+
+
+.form-grid-preview textarea {
+  width: 100%;
+  min-height: 150px;
+  box-sizing: border-box;
+}
+
+#bookDialog .cover-fields {
+  min-width: 0;
+  width: 80%;
+  max-width: 100%;
+}
+#bookDialog .cover-fields .field {
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* Largeur identique au champ Titre */
+
+
+#bookDialog .cover-fields {
+  min-width: 0;
+  width: 100%;
+  max-width: 450px;
+}
+
+#bookDialog .cover-fields .field {
+  width: 100%;
+}
+
+#bookDialog .cover-fields input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Remonter uniquement l'aperçu de couverture */
+#coverPreview {
+  transform: translateY(-25px);
+}
+
+
+/* =====================================================
+   BOOKFLIX - NOUVELLE ORGANISATION DU FORMULAIRE
+   Fenêtre Ajouter / Modifier un livre
+===================================================== */
+
+/* Fenêtre principale */
+#bookDialog {
+  width: min(1050px, 96vw);
+  max-height: 96vh;
+  padding: 18px 22px;
+  overflow-y: hidden;
+}
+
+/* Organisation générale */
+#bookDialog .form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+/* Réduction des espaces entre les champs */
+#bookDialog .field {
+  margin-bottom: 6px;
+  gap: 4px;
+}
+
+/* Titres des rubriques */
+#bookDialog .form-section-title {
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+}
+
+/* Informations principales et classification */
+#bookDialog .field-row {
+  gap: 12px;
+}
+
+/* Sous-genres */
+#bookDialog #fSousGenresContainer {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 12px;
+  padding: 8px;
+}
+
+/* Zone couverture : trois colonnes */
+#bookDialog .form-grid-preview {
+  display: grid !important;
+  grid-template-columns: 190px minmax(0, 1fr) 150px !important;
+  gap: 15px;
+  align-items: start;
+}
+
+/* Champs ISBN et URL */
+#bookDialog .cover-fields {
+  width: 100%;
+  max-width: none;
+}
+
+#bookDialog .cover-fields .field {
+  width: 100%;
+}
+
+/* Synopsis */
+#bookDialog #fSynopsis {
+  width: 100%;
+  min-height: 100px;
+  max-height: 150px;
+}
+
+/* Aperçu de couverture */
+#bookDialog #coverPreview {
+  width: 130px;
+  height: 195px;
+  max-width: 100%;
+  margin: 0 auto;
+  transform: none;
+}
+
+/* Boutons toujours visibles après le formulaire */
+#bookDialog .modal-actions {
+  margin-top: 8px;
+}
+
+/* =====================================================
+   ADAPTATION AUX PETITS ÉCRANS
+===================================================== */
+
+@media (max-width: 680px) {
+
+  #bookDialog {
+    width: 96vw;
+    max-height: 94vh;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  #bookDialog .form-grid-preview {
+    grid-template-columns: 1fr !important;
+  }
+
+  #bookDialog #fSousGenresContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #bookDialog .preview-box {
+    width: 150px;
+    height: 225px;
+    margin: auto;
+  }
+
+}
+
+
+/* =====================================================
+   NOUVELLE POSITION DE L'APERÇU DE COUVERTURE
+===================================================== */
+
+#bookDialog .book-top-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+}
+
+#bookDialog .book-top-fields {
+  min-width: 0;
+}
+
+#bookDialog .book-top-fields .field-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: none;
+  gap: 12px;
+}
+
+#bookDialog .book-top-preview {
+  width: 130px;
+  margin: 0 auto;
+}
+
+#bookDialog .book-top-preview .preview-box {
+  width: 130px;
+  height: 195px;
+  aspect-ratio: 2 / 3;
+  margin: 0;
+}
+
+#bookDialog .form-grid-preview {
+  grid-template-columns: 190px minmax(0, 1fr) !important;
+}
+
+
+/* Bouton compact pour les photos personnelles */
+
+#bookDialog .photo-field {
+  margin-top: 8px;
+}
+
+#bookDialog .photo-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 130px;
+  min-height: 38px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#bookDialog .photo-button:hover {
+  background: var(--hover);
+}
+
+
+/* Adaptation aux petits écrans */
+@media (max-width: 680px) {
+
+  #bookDialog .book-top-layout {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 10px;
+  }
+
+  #bookDialog .book-top-preview {
+    width: 100px;
+  }
+
+  #bookDialog .book-top-preview .preview-box {
+    width: 100px;
+    height: 150px;
+  }
+
+  #bookDialog .book-top-fields .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  #bookDialog .form-grid-preview {
+    grid-template-columns: 1fr !important;
+  }
+
+}
+
+#coverPreview {
+  cursor: pointer;
+}
+
+#coverPreview img {
+  cursor: pointer;
+}
+
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>📚 BOOKFLIX</h1>
-<p>Ma bibliothèque numérique</p>
+  <div class="brand">BOOKFLIX</div>
+
+  <div class="controls">
+    <input id="searchInput" class="search-box" type="search"
+      placeholder="Titre, auteur, ISBN, genre...">
+
+    <button id="openAddBtn" class="btn-primary">+ Ajouter</button>
+    <button id="openRefinedSearchBtn">🔍 Recherche affinée</button>
+    <button id="exportBtn">Export JSON</button>
+
+    <label class="btn-file">
+      Import JSON
+      <input id="importInput" type="file" accept=".json,application/json" hidden>
+    </label>
+  </div>
 </header>
-<main>
-<section class="add">
-<h2>Ajouter un livre</h2>
-<input id="title" placeholder="Titre du livre">
-<input id="author" placeholder="Nom de l'auteur">
-<select id="status">
-<option>À lire</option>
-<option>En cours</option>
-<option>Terminé</option>
-</select>
-<button onclick="addBook()">+ Ajouter à ma bibliothèque</button>
-</section>
-<h2>Ma bibliothèque</h2>
-<p id="count">0 livre</p>
-<div class="books" id="books"></div>
-</main>
+
+<div class="toolbar">
+  <div id="statsSummary">Chargement...</div>
+
+  <div class="toolbar-group">
+    <select id="statusFilter" aria-label="Statut">
+      <option value="all">Tous statuts</option>
+      <option>À lire</option>
+      <option>En cours</option>
+      <option>Lu</option>
+    </select>
+
+    <select id="sortSelect" aria-label="Tri">
+      <option value="title">Titre A-Z</option>
+      <option value="author">Auteur A-Z</option>
+    </select>
+
+    <label>
+      <input id="mergeImportCheckbox" type="checkbox" checked>
+      Fusionner l'import
+    </label>
+  </div>
+</div>
+
+<div id="runtimeErrorBanner" class="banner error"></div>
+<div id="searchDupeBanner" class="banner warning"></div>
+
+<main id="app"></main>
+
+<!-- RECHERCHE AFFINÉE -->
+
+<dialog id="refinedSearchDialog">
+  <h3>Recherche affinée et gestion des catégories</h3>
+
+  <p style="color:var(--muted);font-size:.86rem;margin:10px 0 16px">
+    Sélectionne les catégories à afficher ou gère tes propres catégories.
+  </p>
+
+  
+<div class="form-layout">
+
+  <div class="field-row">
+
+    <div class="field">
+      <div class="category-label-row">
+        <label>Genres</label>
+        <button type="button" id="openManageGenresFromSearch"
+          class="btn-category">+</button>
+      </div>
+      <div id="refinedGenresContainer" class="checkboxes-box"></div>
+    </div>
+
+    <div class="field">
+      <div class="category-label-row">
+        <label>Sous-genres</label>
+        <button type="button" id="openManageSousGenresFromSearch"
+          class="btn-category">+</button>
+      </div>
+      <div id="refinedSousGenresContainer" class="checkboxes-box"></div>
+    </div>
+
+  </div>
+
+</div>
+
+
+  <div class="modal-actions" style="justify-content:space-between">
+    <button id="resetRefinedSearchBtn" class="btn-ghost">Réinitialiser filtres</button>
+    <button id="closeRefinedSearchBtn">Fermer</button>
+    <button id="applyRefinedSearchBtn" class="btn-primary">Appliquer</button>
+  </div>
+</dialog>
+
+<!-- AJOUT / MODIFICATION -->
+
+<dialog id="bookDialog">
+  <form id="bookForm">
+    <h3 id="formTitle" style="margin-bottom:14px">Ajouter un livre</h3>
+
+    <div id="formDupeAlert" class="dupe-alert"></div>
+
+  
+<div class="form-layout">
+
+  <!-- INFORMATIONS PRINCIPALES + APERÇU -->
+  <div class="book-top-layout">
+
+    <div class="book-top-fields">
+
+      <div>
+        <div class="form-section-title">Informations principales</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fTitre">Titre *</label>
+            <input id="fTitre" required>
+          </div>
+
+          <div class="field">
+            <label for="fAuteur">Auteur *</label>
+            <input id="fAuteur" required>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="form-section-title">Classification et statut</div>
+
+        <div class="field-row">
+          <div class="field">
+            <div class="category-label-row">
+              <label for="fGenre">Genre *</label>
+              <button type="button" id="manageGenresBtn"
+                class="btn-category" title="Gérer les genres">+</button>
+            </div>
+            <select id="fGenre" required></select>
+          </div>
+
+          <div class="field">
+            <label for="fStatut">Statut</label>
+            <select id="fStatut">
+              <option>À lire</option>
+              <option>En cours</option>
+              <option>Lu</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- APERÇU EN HAUT À DROITE -->
+    <div class="field book-top-preview">
+      <label>Aperçu</label>
+      <div id="coverPreview" class="preview-box">
+        Couverture indisponible
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SOUS-GENRES -->
+  <div class="field">
+
+    <div class="category-label-row">
+      <label>Sous-genres</label>
+
+      <button type="button" id="manageSousGenresBtn"
+        class="btn-category" title="Gérer les sous-genres">+</button>
+    </div>
+
+    <div id="fSousGenresContainer" class="checkboxes-box"></div>
+
+  </div>
+
+  <!-- ISBN, URL ET SYNOPSIS -->
+  <div>
+    <div class="form-section-title">Couverture</div>
+
+    <div class="form-grid-preview">
+
+      <div class="cover-fields">
+
+        <div class="field">
+          <label for="fIsbn">ISBN</label>
+          <input id="fIsbn" placeholder="978...">
+        </div>
+
+        
+<div class="field">
+  <label for="fCoverUrl">URL couverture manuelle</label>
+  <input id="fCoverUrl" type="url" placeholder="https://...">
+</div>
+
+
+<!-- PHOTO PERSONNELLE -->
+<div class="field photo-field">
+
+  <label>Couverture personnelle</label>
+
+  <label for="fCoverFile" class="btn-file photo-button">
+    📷 Photo +
+  </label>
+
+  <input
+    id="fCoverFile"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+  >
+
+</div>
+
+
+      </div>
+
+      <div class="field">
+        <div class="form-section-title">Synopsis</div>
+        <textarea id="fSynopsis" rows="4" style="width:100%"></textarea>
+      </div>
+
+    </div>
+  </div>
+</div><!-- Fin form-layout -->
+
+
+<div class="modal-actions">
+  <button type="button" id="closeBookBtn">
+    Annuler
+  </button>
+
+    <button type="submit" class="btn-primary">
+    Enregistrer le livre
+  </button>
+</div>
+
+</div><!-- Fin form-layout -->
+</form>
+</dialog>
+
+<!-- GESTION DES GENRES -->
+<!-- GESTION DES GENRES -->
+
+<dialog id="manageGenresDialog" class="category-manage-dialog">
+
+  <h3>Gestion des genres</h3>
+
+  <div class="field" style="margin-top:16px">
+    <label>Nouveau genre</label>
+
+    <div class="field-inline">
+      <input id="manageGenreInput" placeholder="Nom du genre">
+
+      <button type="button" id="saveNewGenreBtn"
+        class="btn-primary">Ajouter</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Genres existants</label>
+    <div id="popupGenresList" class="checkboxes-box"></div>
+  </div>
+
+  <div class="modal-actions">
+    <button type="button" id="closeManageGenresBtn">
+      Fermer
+    </button>
+  </div>
+
+</dialog>
+
+
+<!-- GESTION DES SOUS-GENRES -->
+
+<dialog id="manageSousGenresDialog" class="category-manage-dialog">
+
+  <h3>Gestion des sous-genres</h3>
+
+  <div class="field" style="margin-top:16px">
+    <label>Nouveau sous-genre</label>
+
+    <div class="field-inline">
+      <input id="manageSousGenreInput"
+        placeholder="Nom du sous-genre">
+
+      <button type="button" id="saveNewSousGenreBtn"
+        class="btn-primary">Ajouter</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Sous-genres existants</label>
+    <div id="popupSousGenresList" class="checkboxes-box"></div>
+  </div>
+
+  <div class="modal-actions">
+    <button type="button" id="closeManageSousGenresBtn">
+      Fermer
+    </button>
+  </div>
+
+</dialog>
+
+<!-- CONFIRMATION DE SUPPRESSION -->
+
+<dialog id="confirmDeleteDialog">
+  <h3 id="confirmDeleteTitle">Confirmer la suppression</h3>
+
+  <p id="confirmDeleteMessage"
+     style="color:var(--muted);margin:16px 0;line-height:1.5">
+    Voulez-vous vraiment supprimer cet élément ?
+  </p>
+
+  <div class="modal-actions">
+    <button type="button" id="cancelDeleteBtn">Annuler</button>
+    <button type="button" id="confirmDeleteBtn" class="btn-danger">
+      Supprimer
+    </button>
+  </div>
+</dialog>
+
+<!-- CONFIRMATION D'IMPORT -->
+
+<dialog id="importSuccessDialog">
+
+  <div style="text-align:center;padding:15px 5px">
+
+    <div style="font-size:2.5rem;color:#2ecc71;margin-bottom:12px">
+      ✓
+    </div>
+
+    <h3 style="margin-bottom:15px">
+      Import réussi !
+    </h3>
+
+    <p id="importSuccessMessage"
+       style="color:var(--muted);font-size:1.05rem;line-height:1.6">
+    </p>
+
+  </div>
+
+  <div class="modal-actions">
+    <button type="button" id="closeImportSuccessBtn"
+      class="btn-primary">
+      OK
+    </button>
+  </div>
+
+</dialog>
+
+<!-- DÉTAILS -->
+
+<dialog id="detailDialog">
+  <div class="detail-layout">
+    <div id="dCover" class="detail-cover">Couverture</div>
+
+    <div>
+      <h3 id="dTitre"></h3>
+      <p id="dMeta" style="color:var(--muted);margin:12px 0"></p>
+      <p id="dSousGenre" style="color:var(--muted);margin-bottom:10px"></p>
+      <p id="dIsbn" style="color:var(--muted);margin-bottom:16px"></p>
+      <p id="dSynopsis"></p>
+    </div>
+  </div>
+
+  <div class="modal-actions">
+    <button id="deleteBtn" class="btn-danger">Supprimer</button>
+    <button id="editBtn">Modifier</button>
+    <button id="closeDetailBtn" class="btn-primary">Fermer</button>
+  </div>
+</dialog>
+
+<!-- FENÊTRE PHOTO PERSONNELLE -->
+
+<dialog id="photoActionDialog">
+
+  <h3 style="text-align:center;">Photo personnelle</h3>
+
+  <p style="text-align:center;color:var(--muted);">
+    Que souhaites-tu faire ?
+  </p>
+
+  <div class="modal-actions" style="flex-direction:column;">
+
+    <button type="button" id="replacePhotoBtn">
+      📷 Remplacer la photo
+    </button>
+
+    <button type="button" id="deletePhotoBtn" class="btn-danger">
+      🗑 Supprimer la photo
+    </button>
+
+    <button type="button" id="cancelPhotoBtn" class="btn-primary">
+      Annuler
+    </button>
+
+  </div>
+
+</dialog>
+
 <script>
-let books=JSON.parse(localStorage.getItem("bookflix-books")||"[]");
+"use strict";
 
-function save(){
-localStorage.setItem("bookflix-books",JSON.stringify(books));
-}
+/* =====================================================
+1. CONFIGURATION
+===================================================== */
 
-function display(){
-const area=document.getElementById("books");
-area.innerHTML="";
-document.getElementById("count").textContent=books.length+" livre(s)";
-if(books.length===0){
-area.innerHTML='<p class="empty">Ta bibliothèque est vide. Ajoute ton premier livre ! 📖</p>';
-return;
-}
-books.forEach((book,index)=>{
-const card=document.createElement("article");
-card.className="book";
-const title=document.createElement("h3");
-title.textContent="📖 "+book.title;
-const author=document.createElement("p");
-author.textContent="Auteur : "+book.author;
-const status=document.createElement("small");
-status.textContent="Statut : "+book.status;
-const remove=document.createElement("button");
-remove.className="delete";
-remove.textContent="Supprimer";
-remove.onclick=()=>{
-if(confirm("Supprimer ce livre ?")){
-books.splice(index,1);
-save();
-display();
-}
+const CONFIG = {
+  storage: "bookflix_catalogue_v4",
+  genres: "bookflix_genres_v1",
+  sousGenres: "bookflix_sous_genres_v1",
+
+  legacy: [
+  "bookflix_catalogue_v3",
+  "bookflix_catalogue_v2",
+  "bookflix_catalogue_v1",
+  "bookflix-books"
+],
+
+  statuts: ["À lire", "En cours", "Lu"]
 };
-card.append(title,author,status,document.createElement("br"),remove);
-area.appendChild(card);
+
+const GENRES_DEFAUT = [
+  "Science-Fiction", "Thriller", "Fantasy", "Polar",
+  "Romance", "Horreur", "Historique", "Biographie",
+  "Essai", "Jeunesse", "Non classé"
+];
+
+const SOUS_GENRES_DEFAUT = [
+  "Aucun", "Space Opera", "Hard SF", "Dystopie",
+  "Enquête", "Cyberpunk", "Fantaisie urbaine",
+  "Drame", "Autobiographie", "Aventure"
+];
+
+const $ = id => {
+  const element = document.getElementById(id);
+  if (!element) throw new Error("Élément HTML manquant : #" + id);
+  return element;
+};
+
+let genresDisponibles = [];
+let sousGenresDisponibles = [];
+let livres = [];
+
+let livreActifId = null;
+let livreEnEditionId = null;
+
+let photoPersonnelleEnAttente = null;
+let forcerOuvertureSelecteurPhoto = false;
+let photoPersonnelleASupprimer = false;
+let urlApercuPhotoPersonnelle = null;
+
+let filtresGenresActifs = [];
+let filtresSousGenresActifs = [];
+
+
+/* =====================================================
+2. OUTILS GÉNÉRAUX
+===================================================== */
+
+function norm(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function normIsbn(value) {
+  return String(value ?? "")
+    .replace(/[^0-9xX]/g, "")
+    .toUpperCase();
+}
+
+/* =====================================================
+CLASSEMENT ALPHABÉTIQUE DES GENRES
+===================================================== */
+
+function trierGenres(items) {
+
+  return [...items].sort((a, b) => {
+
+    const genreA = norm(a);
+    const genreB = norm(b);
+
+    // Si les deux genres sont Non classé.
+    if (genreA === "non classe" &&
+        genreB === "non classe") return 0;
+
+    // Toujours placer Non classé en dernier.
+    if (genreA === "non classe") return 1;
+    if (genreB === "non classe") return -1;
+
+    // Classement alphabétique.
+    return a.localeCompare(b, "fr", {
+      sensitivity: "base"
+    });
+
+  });
+
+}
+/* =====================================================
+CLASSEMENT ALPHABÉTIQUE DES SOUS-GENRES
+Aucun toujours en première position
+===================================================== */
+
+function trierSousGenres(items) {
+
+  return [...items].sort((a, b) => {
+
+    const sousGenreA = norm(a);
+    const sousGenreB = norm(b);
+
+    // Si les deux sous-genres sont Aucun.
+    if (sousGenreA === "aucun" &&
+        sousGenreB === "aucun") return 0;
+
+    // Aucun toujours en première position.
+    if (sousGenreA === "aucun") return -1;
+    if (sousGenreB === "aucun") return 1;
+
+    // Classement alphabétique.
+    return a.localeCompare(b, "fr", {
+      sensitivity: "base"
+    });
+
+  });
+
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function makeId() {
+  return globalThis.crypto?.randomUUID?.()
+    || "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+}
+
+let actionSuppressionEnAttente = null;
+
+function demanderConfirmation(message, action) {
+  $("confirmDeleteMessage").textContent = message;
+  actionSuppressionEnAttente = action;
+  $("confirmDeleteDialog").showModal();
+}
+
+function afficherErreur(message) {
+  const banner = $("runtimeErrorBanner");
+  banner.textContent = "Erreur Bookflix : " + message;
+  banner.classList.add("show");
+}
+
+$("confirmDeleteBtn").addEventListener("click", () => {
+
+  const action = actionSuppressionEnAttente;
+
+  actionSuppressionEnAttente = null;
+
+  if (action) {
+    action();
+  }
+
+  $("confirmDeleteDialog").close();
+
 });
+
+window.addEventListener("error", event => {
+  afficherErreur(event.message || "Erreur inconnue");
+});
+
+window.addEventListener("unhandledrejection", event => {
+  afficherErreur(event.reason?.message || "Erreur inattendue");
+});
+
+
+/* =====================================================
+3. STOCKAGE
+===================================================== */
+
+const Storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      afficherErreur("Impossible de sauvegarder les données.");
+      return false;
+    }
+  }
+};
+
+
+/* =====================================================
+3 BIS. STOCKAGE DES PHOTOS PERSONNELLES - INDEXEDDB
+===================================================== */
+
+const CoverDB = {
+
+  db: null,
+
+  ouvrir() {
+
+    return new Promise((resolve, reject) => {
+
+      const request = indexedDB.open("BookflixPhotos", 1);
+
+      request.onupgradeneeded = event => {
+
+        const db = event.target.result;
+
+        if (!db.objectStoreNames.contains("couvertures")) {
+          db.createObjectStore("couvertures");
+        }
+
+      };
+
+      request.onsuccess = event => {
+
+        this.db = event.target.result;
+        resolve(this.db);
+
+      };
+
+      request.onerror = () => {
+        reject(request.error);
+      };
+
+    });
+
+  },
+
+  enregistrer(id, image) {
+
+    return new Promise((resolve, reject) => {
+
+      const transaction = this.db.transaction(
+        "couvertures",
+        "readwrite"
+      );
+
+      transaction.objectStore("couvertures").put(image, id);
+
+      transaction.oncomplete = () => resolve(true);
+      transaction.onerror = () => reject(transaction.error);
+
+    });
+
+  },
+
+  lire(id) {
+
+    return new Promise((resolve, reject) => {
+
+      const transaction = this.db.transaction(
+        "couvertures",
+        "readonly"
+      );
+
+      const request = transaction.objectStore("couvertures").get(id);
+
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+
+    });
+
+  },
+
+  supprimer(id) {
+
+    return new Promise((resolve, reject) => {
+
+      const transaction = this.db.transaction(
+        "couvertures",
+        "readwrite"
+      );
+
+      transaction.objectStore("couvertures").delete(id);
+
+      transaction.oncomplete = () => resolve(true);
+      transaction.onerror = () => reject(transaction.error);
+
+      });
+
+},
+
+lireToutes() {
+
+    return new Promise((resolve, reject) => {
+
+      if (!this.db) {
+        reject(new Error("Stockage des photos indisponible."));
+        return;
+      }
+
+      const transaction = this.db.transaction(
+        "couvertures",
+        "readonly"
+      );
+
+      const request = transaction
+        .objectStore("couvertures")
+        .openCursor();
+
+      const photos = [];
+
+      request.onsuccess = event => {
+
+        const cursor = event.target.result;
+
+        if (cursor) {
+
+          photos.push({
+            id: cursor.key,
+            image: cursor.value
+          });
+
+          cursor.continue();
+
+        } else {
+
+          resolve(photos);
+
+        }
+
+      };
+
+      request.onerror = () => {
+        reject(request.error);
+      };
+
+    });
+
+  }
+
+
+};
+
+/* =====================================================
+INITIALISATION DU STOCKAGE DES PHOTOS
+===================================================== */
+
+async function initialiserCoverDB() {
+
+  try {
+
+    await CoverDB.ouvrir();
+
+    console.log("Bookflix : stockage des photos opérationnel.");
+
+    return true;
+
+  } catch (error) {
+
+    console.error(
+      "Impossible d'ouvrir le stockage des photos :",
+      error
+    );
+
+    afficherErreur(
+      "Le stockage des photos personnelles est indisponible."
+    );
+
+    return false;
+
+  }
+
 }
 
-function addBook(){
-const title=document.getElementById("title").value.trim();
-const author=document.getElementById("author").value.trim();
-const status=document.getElementById("status").value;
-if(!title||!author){
-alert("Merci de remplir le titre et l'auteur.");
-return;
-}
-books.push({title,author,status});
-save();
-display();
-document.getElementById("title").value="";
-document.getElementById("author").value="";
+function sauvegarder() {
+  Storage.set(CONFIG.storage, JSON.stringify(livres));
+  Storage.set(CONFIG.genres, JSON.stringify(genresDisponibles));
+  Storage.set(CONFIG.sousGenres, JSON.stringify(sousGenresDisponibles));
 }
 
-display();
+function chargerListeStockee(key, defaults, obligatoire) {
+  try {
+    const data = JSON.parse(Storage.get(key));
+    if (!Array.isArray(data)) return [...defaults];
+
+    const result = [];
+
+    data.forEach(item => {
+      const value = String(item ?? "").trim();
+
+      if (value && !result.some(x => norm(x) === norm(value))) {
+        result.push(value);
+      }
+    });
+
+    if (!result.some(x => norm(x) === norm(obligatoire))) {
+      result.push(obligatoire);
+    }
+
+    return result;
+  } catch {
+    return [...defaults];
+  }
+}
+
+function chargerGenres() {
+
+  const genres = chargerListeStockee(
+    CONFIG.genres,
+    GENRES_DEFAUT,
+    "Non classé"
+  );
+
+  return trierGenres(genres);
+
+}
+function chargerSousGenres() {
+  return chargerListeStockee(
+    CONFIG.sousGenres, SOUS_GENRES_DEFAUT, "Aucun"
+  );
+}
+
+
+/* =====================================================
+4. DONNÉES ET NORMALISATION
+===================================================== */
+
+function assurerGenre(value) {
+  const name = String(value ?? "").trim() || "Non classé";
+  const existing = genresDisponibles.find(g => norm(g) === norm(name));
+
+  if (existing) return existing;
+
+  genresDisponibles.push(name);
+  return name;
+}
+
+function assurerSousGenre(value) {
+  const name = String(value ?? "").trim() || "Aucun";
+  const existing = sousGenresDisponibles.find(g => norm(g) === norm(name));
+
+  if (existing) return existing;
+
+  sousGenresDisponibles.push(name);
+  return name;
+}
+
+/* Gestion cohérente de la sélection Aucun */
+function normaliserSousGenres(raw) {
+  const values = Array.isArray(raw) ? raw : [raw];
+
+  const sousGenres = [
+    ...new Map(
+      values
+        .map(assurerSousGenre)
+        .filter(x => norm(x) !== "aucun")
+        .map(x => [norm(x), x])
+    ).values()
+  ];
+
+  return sousGenres.length ? sousGenres : ["Aucun"];
+}
+
+function normaliserLivre(item = {}) {
+
+  if (!item || typeof item !== "object" || Array.isArray(item)) {
+    throw new Error("Un livre importé contient des données invalides.");
+  }
+  const raw = item.sousGenres
+    ?? (item.sousGenre ? [item.sousGenre] : ["Aucun"]);
+
+  return {
+    id: String(item.id || makeId()),
+    titre: String(item.titre || "").trim(),
+    auteur: String(item.auteur || "").trim(),
+    genre: assurerGenre(item.genre),
+    sousGenres: normaliserSousGenres(raw),
+    isbn: String(item.isbn || "").trim(),
+    coverUrl: String(item.coverUrl || "").trim(),
+    statut: CONFIG.statuts.includes(item.statut)
+      ? item.statut
+      : "À lire",
+    synopsis: String(item.synopsis || "").trim()
+  };
+}
+
+function chargerLivres() {
+  const raw = Storage.get(CONFIG.storage)
+    || CONFIG.legacy.map(Storage.get).find(Boolean);
+
+  if (!raw) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed?.livres;
+
+    if (!Array.isArray(list)) throw new Error("Catalogue invalide");
+
+    const result = list
+      .map(normaliserLivre)
+      .filter(l => l.titre && l.auteur);
+
+    Storage.set(CONFIG.storage, JSON.stringify(result));
+    return result;
+
+  } catch {
+    afficherErreur("Le catalogue sauvegardé est illisible.");
+    return [];
+  }
+}
+
+
+/* =====================================================
+5. GENRES ET SOUS-GENRES
+===================================================== */
+
+function remplirSelectGenres(value = null) {
+
+  const select = $("fGenre");
+  const previous = value ?? select.value;
+
+  // Toujours récupérer les genres dans l'ordre alphabétique.
+  const genresTries = trierGenres(genresDisponibles);
+
+  select.innerHTML = genresTries.map(g =>
+    `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`
+  ).join("");
+
+  select.value =
+    genresTries.find(g => norm(g) === norm(previous))
+    || genresTries[0];
+
+}
+
+function remplirCheckboxesSousGenres(selected = []) {
+
+  const values = normaliserSousGenres(selected).map(norm);
+
+  const sousGenresTries = trierSousGenres(sousGenresDisponibles);
+
+  const container = $("fSousGenresContainer");
+
+  container.innerHTML = "";
+
+  sousGenresTries.forEach(sg => {
+
+    const label = document.createElement("label");
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.name = "fSousGenreItem";
+    checkbox.value = sg;
+    checkbox.checked = values.includes(norm(sg));
+
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode(sg));
+
+    container.appendChild(label);
+
+  });
+
+}
+
+/* =====================================================
+5 BIS. GESTION AUTOMATIQUE DE LA CASE AUCUN
+===================================================== */
+
+function gererSelectionSousGenres(event) {
+  const checkbox = event.target.closest(
+    'input[name="fSousGenreItem"]'
+  );
+
+  if (!checkbox) return;
+
+  const container = $("fSousGenresContainer");
+
+  const toutesLesCases = [
+    ...container.querySelectorAll(
+      'input[name="fSousGenreItem"]'
+    )
+  ];
+
+  const caseAucun = toutesLesCases.find(
+    input => norm(input.value) === "aucun"
+  );
+
+  if (!caseAucun) return;
+
+  const estAucun = norm(checkbox.value) === "aucun";
+
+  if (estAucun && checkbox.checked) {
+
+    // Aucun coché : décocher tous les autres.
+    toutesLesCases.forEach(input => {
+      if (input !== caseAucun) {
+        input.checked = false;
+      }
+    });
+
+    caseAucun.checked = true;
+
+  } else {
+
+    // Un autre sous-genre est coché : décocher Aucun.
+    if (checkbox.checked) {
+      caseAucun.checked = false;
+    }
+
+    // Vérifier s'il reste un autre sous-genre coché.
+    const autreChoixCoche = toutesLesCases.some(input =>
+      input !== caseAucun && input.checked
+    );
+
+    // Si tous les autres sont décochés, recocher Aucun.
+    if (!autreChoixCoche) {
+      caseAucun.checked = true;
+    }
+  }
+}
+
+
+/* =====================================================
+5 TER. RECHERCHE AFFINÉE
+===================================================== */
+
+function remplirCheckboxesRechercheAffinee() {
+  const renderCheckboxes = (items, selected, name) =>
+    items.map(item => `
+      <label>
+        <input type="checkbox" name="${name}"
+          value="${escapeHtml(item)}"
+          ${selected.includes(item) ? "checked" : ""}>
+        ${escapeHtml(item)}
+      </label>
+    `).join("");
+
+  $("refinedGenresContainer").innerHTML =
+    renderCheckboxes(
+      trierGenres(genresDisponibles),
+      filtresGenresActifs,
+      "refGenreItem"
+    );
+
+  $("refinedSousGenresContainer").innerHTML =
+    renderCheckboxes(
+      trierSousGenres(sousGenresDisponibles),
+      filtresSousGenresActifs,
+      "refSousGenreItem"
+    );
+
+  
+}
+
+function afficherGestionCategories() {
+
+  const render = (items, protectedName, type) =>
+    items.map(name => `
+      <div class="tag-manage-item">
+        <span>${escapeHtml(name)}</span>
+        ${norm(name) === norm(protectedName)
+          ? "<span>Défaut</span>"
+          : `<button type="button" class="btn-danger"
+              data-delete-category="${type}"
+              data-name="${escapeHtml(name)}"
+              title="Supprimer cette catégorie"
+              aria-label="Supprimer ${escapeHtml(name)}">−</button>`
+        }
+      </div>
+    `).join("");
+
+  $("popupGenresList").innerHTML =
+    render(trierGenres(genresDisponibles), "Non classé", "genre");
+
+  $("popupSousGenresList").innerHTML =
+    render(trierSousGenres(sousGenresDisponibles), "Aucun", "sousGenre");
+
+}
+
+/* =====================================================
+GESTION DES CATÉGORIES DEPUIS LE FORMULAIRE
+===================================================== */
+
+function afficherGenresPopup() {
+
+  $("popupGenresList").innerHTML =
+    trierGenres(genresDisponibles).map(name => `
+
+      <div class="tag-manage-item">
+        <span>${escapeHtml(name)}</span>
+
+        ${norm(name) === "non classe"
+          ? "<span>Défaut</span>"
+          : `<button type="button" class="btn-danger"
+              data-popup-delete="genre"
+              data-name="${escapeHtml(name)}"
+              title="Supprimer ce genre"
+              aria-label="Supprimer ${escapeHtml(name)}">
+              −
+            </button>`
+        }
+
+      </div>
+
+    `).join("");
+
+}
+
+function afficherSousGenresPopup() {
+
+  $("popupSousGenresList").innerHTML =
+    trierSousGenres(sousGenresDisponibles).map(name => `
+
+      <div class="tag-manage-item">
+        <span>${escapeHtml(name)}</span>
+
+        ${norm(name) === "aucun"
+          ? "<span>Défaut</span>"
+          : `<button type="button" class="btn-danger"
+              data-popup-delete="sousGenre"
+              data-name="${escapeHtml(name)}"
+              title="Supprimer ce sous-genre"
+              aria-label="Supprimer ${escapeHtml(name)}">
+              −
+            </button>`
+        }
+
+      </div>
+
+    `).join("");
+
+}
+
+
+function ajouterCategorieDepuisPopup(type) {
+
+  const isGenre = type === "genre";
+
+  const input = $(isGenre
+    ? "manageGenreInput"
+    : "manageSousGenreInput");
+
+  const liste = isGenre
+    ? genresDisponibles
+    : sousGenresDisponibles;
+
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  if (liste.some(x => norm(x) === norm(value))) {
+    alert("Cette catégorie existe déjà.");
+    return;
+  }
+
+  // Mémoriser les sous-genres actuellement cochés.
+  const sousGenresSelectionnes = [
+    ...document.querySelectorAll(
+      'input[name="fSousGenreItem"]:checked'
+    )
+  ].map(i => i.value);
+
+  liste.push(value);
+
+  sauvegarder();
+
+  input.value = "";
+
+  remplirSelectGenres();
+
+  // Restaurer les sélections précédentes.
+  remplirCheckboxesSousGenres(
+    sousGenresSelectionnes
+  );
+
+  afficherGenresPopup();
+  afficherSousGenresPopup();
+
+  remplirCheckboxesRechercheAffinee();
+
+}
+
+function supprimerCategorieDepuisPopup(type, name) {
+
+  supprimerCategorie(type, name);
+
+}
+/* =====================================================
+SUPPRESSION DES GENRES ET SOUS-GENRES
+===================================================== */
+
+
+
+
+
+function supprimerCategorie(type, name) {
+
+  const isGenre = type === "genre";
+  const protectedName = isGenre ? "Non classé" : "Aucun";
+
+  if (norm(name) === norm(protectedName)) return;
+
+  const message = isGenre
+    ? `Supprimer "${name}" ? Les livres concernés passeront en "Non classé".`
+    : `Supprimer "${name}" ? Ce sous-genre sera retiré des livres concernés.`;
+
+  demanderConfirmation(message, () => {
+
+    if (isGenre) {
+
+      genresDisponibles = genresDisponibles.filter(
+        x => norm(x) !== norm(name)
+      );
+
+      livres.forEach(l => {
+        if (norm(l.genre) === norm(name)) {
+          l.genre = "Non classé";
+        }
+      });
+
+      filtresGenresActifs =
+        filtresGenresActifs.filter(
+          x => norm(x) !== norm(name)
+        );
+
+    } else {
+
+      sousGenresDisponibles = sousGenresDisponibles.filter(
+        x => norm(x) !== norm(name)
+      );
+
+      livres.forEach(l => {
+
+        l.sousGenres = l.sousGenres.filter(
+          x => norm(x) !== norm(name)
+        );
+
+        if (!l.sousGenres.length) {
+          l.sousGenres = ["Aucun"];
+        }
+
+      });
+
+      filtresSousGenresActifs =
+        filtresSousGenresActifs.filter(
+          x => norm(x) !== norm(name)
+        );
+    }
+
+    // Sauvegarder
+    sauvegarder();
+
+// Actualiser immédiatement les fenêtres de gestion
+if ($("manageGenresDialog").open) {
+  afficherGenresPopup();
+}
+
+if ($("manageSousGenresDialog").open) {
+  afficherSousGenresPopup();
+}
+
+// Actualiser également les catégories de la recherche affinée
+if ($("refinedSearchDialog").open) {
+  remplirCheckboxesRechercheAffinee();
+}
+
+    // Actualiser les listes du formulaire
+    remplirSelectGenres();
+    remplirCheckboxesSousGenres();
+    remplirCheckboxesRechercheAffinee();
+
+    // Actualiser le catalogue
+    rendre();
+
+  });
+
+}
+
+
+function coverSources(book) {
+  const sources = [];
+
+  // PRIORITÉ 1 : photo personnelle stockée dans IndexedDB.
+  // Elle sera récupérée séparément de manière asynchrone.
+
+  // PRIORITÉ 2 : image provenant d'une URL.
+  if (/^https?:\/\//i.test(book.coverUrl || "")) {
+    sources.push(book.coverUrl);
+  }
+
+  // PRIORITÉ 3 : couverture provenant de l'ISBN.
+  const isbn = normIsbn(book.isbn || "");
+
+  if (isbn) {
+    sources.push(
+      `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg`
+    );
+  }
+
+  return [...new Set(sources)];
+}
+
+function afficherImageAvecSecours(container, book, className = "") {
+  const sources = coverSources(book);
+
+  if (!sources.length) {
+    container.textContent = "Couverture indisponible";
+    return;
+  }
+
+  let index = 0;
+
+  const image = document.createElement("img");
+  image.className = className;
+  image.alt = "Couverture de " + book.titre;
+
+  const next = () => {
+    if (index >= sources.length) {
+      image.remove();
+      container.textContent = "Couverture indisponible";
+      return;
+    }
+
+    image.src = sources[index++];
+  };
+
+  image.onerror = next;
+
+  image.onload = () => {
+    if (image.naturalWidth <= 1) next();
+  };
+
+  container.replaceChildren(image);
+  next();
+}
+
+
+/* =====================================================
+PHOTO PERSONNELLE - SÉLECTION DE L'IMAGE
+===================================================== */
+
+function gererSelectionPhotoPersonnelle(event) {
+
+  const fichier = event.target.files?.[0];
+
+  if (!fichier) return;
+
+  // Vérifier le format de la photo
+  const formatsAutorises = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!formatsAutorises.includes(fichier.type)) {
+
+    alert("Format non accepté. Choisis une image JPG, PNG ou WEBP.");
+
+    event.target.value = "";
+    return;
+  }
+
+  // Limiter la taille à 12 Mo
+  if (fichier.size > 12 * 1024 * 1024) {
+
+    alert("Ta photo est trop volumineuse. Choisis une image de 12 Mo maximum.");
+
+    event.target.value = "";
+    return;
+  }
+
+  // Mémoriser la photo sélectionnée
+  photoPersonnelleEnAttente = fichier;
+photoPersonnelleASupprimer = false;
+
+  // Supprimer l'ancienne adresse temporaire
+  if (urlApercuPhotoPersonnelle) {
+    URL.revokeObjectURL(urlApercuPhotoPersonnelle);
+  }
+
+  // Créer une adresse temporaire pour afficher la photo
+  urlApercuPhotoPersonnelle = URL.createObjectURL(fichier);
+
+  // Aucun texte à afficher sous le bouton Photo +
+
+  // Actualiser immédiatement l'aperçu
+  actualiserApercu();
+
+}
+
+
+function actualiserApercu() {
+
+  const preview = $("coverPreview");
+
+  // PRIORITÉ 1 : photo personnelle sélectionnée
+  if (photoPersonnelleEnAttente && urlApercuPhotoPersonnelle) {
+
+    const image = document.createElement("img");
+
+    image.src = urlApercuPhotoPersonnelle;
+    image.alt = "Couverture personnelle de " + $("fTitre").value;
+
+    preview.replaceChildren(image);
+
+    return;
+  }
+
+  // PRIORITÉ 2 : fonctionnement actuel ISBN et URL
+  afficherImageAvecSecours(preview, {
+    titre: $("fTitre").value,
+    isbn: $("fIsbn").value,
+    coverUrl: $("fCoverUrl").value
+  });
+
+}
+
+/* =====================================================
+7. RECHERCHE ET TRI
+===================================================== */
+
+function trierLivres(items) {
+  const copy = [...items];
+  const mode = $("sortSelect").value;
+
+  return copy.sort((a, b) => {
+    const first = mode === "author" ? a.auteur : a.titre;
+    const second = mode === "author" ? b.auteur : b.titre;
+
+    return first.localeCompare(second, "fr")
+      || a.titre.localeCompare(b.titre, "fr");
+  });
+}
+
+function filtrerLivres() {
+  const search = $("searchInput").value;
+  const q = norm(search);
+  const isbn = normIsbn(search);
+  const status = $("statusFilter").value;
+
+  return trierLivres(livres.filter(book => {
+    if (status !== "all" && book.statut !== status) return false;
+
+    if (
+      filtresGenresActifs.length &&
+      !filtresGenresActifs.some(x => norm(x) === norm(book.genre))
+    ) return false;
+
+    if (
+      filtresSousGenresActifs.length &&
+      !book.sousGenres.some(sg =>
+        filtresSousGenresActifs.some(x => norm(x) === norm(sg))
+      )
+    ) return false;
+
+    if (!q) return true;
+
+    const searchable = [
+      book.titre,
+      book.auteur,
+      book.genre,
+      ...book.sousGenres
+    ].map(norm).join(" ");
+
+    return searchable.includes(q)
+      || (isbn && normIsbn(book.isbn).includes(isbn));
+  }));
+}
+
+
+/* =====================================================
+8. AFFICHAGE DES LIVRES
+===================================================== */
+
+function carteHTML(book) {
+  const statusClass = {
+    "Lu":"ok",
+    "En cours":"warn",
+    "À lire":""
+  }[book.statut];
+
+  const sources = coverSources(book);
+  const noCover = !sources.length;
+
+  const badges = book.sousGenres
+    .filter(x => norm(x) !== "aucun")
+    .map(x => `<span class="badge subgenre">${escapeHtml(x)}</span>`)
+    .join("");
+
+  return `
+    <article class="card ${noCover ? "no-cover" : ""}"
+      tabindex="0" role="button"
+      aria-label="Détails de ${escapeHtml(book.titre)}"
+      data-id="${escapeHtml(book.id)}">
+
+            <div class="card-top">
+
+        <div class="badges-group">
+          <span class="badge">
+            ${escapeHtml(book.genre)}
+          </span>
+
+          ${badges}
+        </div>
+
+        <span class="badge ${statusClass}">
+          ${escapeHtml(book.statut)}
+        </span>
+
+      </div>
+
+      <div class="card-bottom">
+        <div class="card-title">${escapeHtml(book.titre)}</div>
+        <div class="card-author">${escapeHtml(book.auteur)}</div>
+        
+      </div>
+    </article>
+  `;
+}
+
+
+async function attacherImagesCartes(container) {
+
+  const cartes = container.querySelectorAll(".card");
+
+  for (const card of cartes) {
+
+    const book = livres.find(x => x.id === card.dataset.id);
+    if (!book) continue;
+
+    const img = document.createElement("img");
+
+    img.className = "cover-img";
+    img.alt = "Couverture de " + book.titre;
+
+    card.prepend(img);
+
+    // PRIORITÉ 1 : photo personnelle IndexedDB.
+
+    let photoPersonnelle = null;
+
+    try {
+
+      if (CoverDB.db) {
+        photoPersonnelle = await CoverDB.lire(book.id);
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Erreur de lecture de la photo personnelle :",
+        error
+      );
+
+    }
+
+    if (photoPersonnelle instanceof Blob) {
+
+      const photoURL = URL.createObjectURL(photoPersonnelle);
+
+      img.src = photoURL;
+
+      img.onload = () => {
+        URL.revokeObjectURL(photoURL);
+      };
+
+      img.onerror = () => {
+
+        URL.revokeObjectURL(photoURL);
+
+        chargerCouvertureSecours();
+
+      };
+
+      continue;
+
+    }
+
+    // PRIORITÉ 2 et 3 : URL et ISBN.
+
+    chargerCouvertureSecours();
+
+    function chargerCouvertureSecours() {
+
+      const sources = coverSources(book);
+
+      if (!sources.length) {
+        img.remove();
+        card.classList.add("no-cover");
+        return;
+      }
+
+      let index = 0;
+
+      const next = () => {
+
+        if (index >= sources.length) {
+
+          img.remove();
+          card.classList.add("no-cover");
+
+          return;
+
+        }
+
+        img.src = sources[index++];
+
+      };
+
+      img.onerror = next;
+
+      img.onload = () => {
+
+        if (img.naturalWidth <= 1) {
+          next();
+        }
+
+      };
+
+      next();
+
+    }
+
+  }
+
+}
+
+
+/* Activation horizontale après 1 seconde de survol */
+
+
+function activerModeApresSurvol(container) {
+
+  // Éviter de créer plusieurs écouteurs.
+  if (container.dataset.hoverModeInitialise === "true") {
+    return;
+  }
+
+  container.dataset.hoverModeInitialise = "true";
+
+  let timerActivation = null;
+  let rayonActif = null;
+  let rayonEnAttente = null;
+  let carteEnAttente = null;
+  function desactiverMode() {
+
+    clearTimeout(timerActivation);
+
+    if (rayonActif) {
+      delete rayonActif.dataset.modeHorizontal;
+    }
+
+    rayonActif = null;
+    rayonEnAttente = null;
+    carteEnAttente = null;
+  }
+
+  container.addEventListener("pointermove", event => {
+
+    const element = document.elementFromPoint(
+      event.clientX,
+      event.clientY
+    );
+
+    const carte = element?.closest(".card");
+
+    // Le pointeur est sur une carte.
+    if (carte && container.contains(carte)) {
+
+      const rayon = carte.closest(".row");
+
+      if (!rayon) return;
+
+      if (rayon === rayonActif) return;
+
+      if (carte === carteEnAttente) return;
+
+      clearTimeout(timerActivation);
+
+      rayonEnAttente = rayon;
+      carteEnAttente = carte;
+
+      timerActivation = setTimeout(() => {
+
+        if (
+          carteEnAttente?.isConnected &&
+          rayonEnAttente?.isConnected
+        ) {
+
+          if (rayonActif) {
+            delete rayonActif.dataset.modeHorizontal;
+          }
+
+          rayonActif = rayonEnAttente;
+          rayonActif.dataset.modeHorizontal = "actif";
+        }
+
+        rayonEnAttente = null;
+        carteEnAttente = null;
+
+      }, 600);
+
+      return;
+    }
+
+    
+// Le pointeur n'est plus sur une carte.
+// On vérifie s'il est encore dans la zone occupée
+// par les cartes du rang actif.
+
+if (rayonActif) {
+
+  const cartes = [...rayonActif.querySelectorAll(".card")];
+
+  if (cartes.length) {
+
+    const derniereCarte = cartes[cartes.length - 1];
+    const rect = derniereCarte.getBoundingClientRect();
+    const rectRayon = rayonActif.getBoundingClientRect();
+
+    const dansZoneCartes =
+      event.clientX >= rectRayon.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rectRayon.top &&
+      event.clientY <= rect.bottom;
+
+    // Entre les cartes ou sur une carte :
+    // on conserve le mode horizontal.
+    if (dansZoneCartes) return;
+  }
+}
+
+// Après la dernière carte :
+// retour immédiat au mode vertical.
+desactiverMode();
+
+
+  });
+
+  container.addEventListener("pointerleave", desactiverMode);
+
+}
+function majStats(count) {
+  const total = livres.length;
+  const lus = livres.filter(x => x.statut === "Lu").length;
+  const enCours = livres.filter(x => x.statut === "En cours").length;
+
+  $("statsSummary").textContent =
+    `${total} livre(s) • ${lus} lu(s) • ${enCours} en cours • ${genresDisponibles.length} genre(s) • ${count} affiché(s)`;
+}
+
+
+/* =====================================================
+8 BIS. MÉMORISATION DES POSITIONS HORIZONTALES
+===================================================== */
+
+function memoriserPositionsRangees() {
+  const positions = {};
+
+  document.querySelectorAll("#app .section").forEach(section => {
+    const titre = section.querySelector("h2")?.childNodes[0]?.textContent?.trim();
+    const row = section.querySelector(".row");
+
+    if (titre && row) {
+      positions[titre] = row.scrollLeft;
+    }
+  });
+
+  return positions;
+}
+
+function restaurerPositionsRangees(positions) {
+  document.querySelectorAll("#app .section").forEach(section => {
+    const titre = section.querySelector("h2")?.childNodes[0]?.textContent?.trim();
+    const row = section.querySelector(".row");
+
+    if (titre && row && positions[titre] !== undefined) {
+      row.scrollLeft = positions[titre];
+    }
+  });
+}
+
+
+/* =====================================================
+8 TER. RENDU PRINCIPAL
+===================================================== */
+
+function rendre() {
+
+  // Mémoriser les positions avant de reconstruire les cartes.
+  const positionsRangees = memoriserPositionsRangees();
+
+  const app = $("app");
+  const results = filtrerLivres();
+
+  majStats(results.length);
+  app.innerHTML = "";
+
+  const hasFilters =
+    $("searchInput").value ||
+    $("statusFilter").value !== "all" ||
+    filtresGenresActifs.length ||
+    filtresSousGenresActifs.length;
+
+  if (!hasFilters) {
+    // Classer les genres par ordre alphabétique,
+// en plaçant toujours "Non classé" à la fin.
+// Classement alphabétique des genres.
+// Non classé reste toujours en dernière position.
+const genresTries = trierGenres(genresDisponibles);
+
+const groups = new Map(
+  genresTries.map(g => [g, []])
+);
+
+    livres.forEach(book => {
+      const genre = groups.has(book.genre) ? book.genre : "Non classé";
+      if (!groups.has(genre)) groups.set(genre, []);
+      groups.get(genre).push(book);
+    });
+
+    groups.forEach((items, genre) => {
+      if (!items.length) return;
+
+      const section = document.createElement("section");
+      section.className = "section";
+
+      section.innerHTML = `
+        <h2>${escapeHtml(genre)}
+          <span class="count">(${items.length})</span>
+        </h2>
+        <div class="row">${trierLivres(items).map(carteHTML).join("")}</div>
+      `;
+
+      app.appendChild(section);
+    });
+
+  } else {
+    const section = document.createElement("section");
+    section.className = "section";
+
+    section.innerHTML = `
+      <h2>Résultats
+        <span class="count">(${results.length})</span>
+      </h2>
+
+      <div class="${results.length ? "grid-search" : "empty"}">
+        ${results.length
+          ? results.map(carteHTML).join("")
+          : "Aucun livre ne correspond à ta recherche."}
+      </div>
+    `;
+
+    app.appendChild(section);
+  }
+
+  attacherImagesCartes(app);
+  activerMoletteHorizontale(app);
+  activerModeApresSurvol(app);
+
+  // Restaurer les positions après reconstruction des rangées.
+  restaurerPositionsRangees(positionsRangees);
+}
+
+
+/* =====================================================
+8 QUATER. DÉFILEMENT À LA MOLETTE
+===================================================== */
+
+function activerMoletteHorizontale(container) {
+
+  container.querySelectorAll(".row").forEach(row => {
+
+    row.addEventListener("wheel", event => {
+
+      // Vérifier si une carte du rayon est activée.
+      if (row.dataset.modeHorizontal !== "actif") return;
+
+      // Choisir le sens de défilement.
+      const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX)
+        ? event.deltaY
+        : event.deltaX;
+
+      // Bloquer le défilement vertical pendant le mode horizontal.
+      event.preventDefault();
+
+      // Défilement horizontal avec butées gauche et droite.
+      const max = row.scrollWidth - row.clientWidth;
+
+      if (
+        (row.scrollLeft <= 0 && delta < 0) ||
+        (row.scrollLeft >= max - 1 && delta > 0)
+      ) return;
+
+      row.scrollBy({
+        left: delta * 1.4,
+        behavior: "auto"
+      });
+
+    }, { passive: false });
+
+  });
+
+}
+/* =====================================================
+9. FICHES DÉTAILLÉES
+===================================================== */
+
+
+async function ouvrirDetails(id) {
+  const book = livres.find(x => x.id === id);
+  if (!book) return;
+
+  livreActifId = id;
+
+  $("dTitre").textContent = book.titre;
+  $("dMeta").textContent = `${book.auteur} • Genre : ${book.genre} • Statut : ${book.statut}`;
+  $("dSousGenre").textContent = book.sousGenres.length ? `Sous-genres : ${book.sousGenres.join(", ")}` : "";
+  $("dIsbn").textContent = book.isbn ? `ISBN : ${book.isbn}` : "";
+  $("dSynopsis").textContent = book.synopsis || "Aucun synopsis.";
+
+  // Vérifier d'abord si une photo personnelle existe.
+  let photoPersonnelle = null;
+
+  if (CoverDB.db) {
+    try {
+      photoPersonnelle = await CoverDB.lire(book.id);
+    } catch (error) {
+      console.error("Erreur de lecture de la photo personnelle :", error);
+    }
+  }
+
+  if (photoPersonnelle) {
+    const image = document.createElement("img");
+    const url = URL.createObjectURL(photoPersonnelle);
+
+    image.src = url;
+    image.alt = "Couverture personnelle de " + book.titre;
+
+    $("dCover").replaceChildren(image);
+
+    image.addEventListener("load", () => {
+      // Conserver l'URL tant que la fiche est affichée.
+    }, { once: true });
+
+  } else {
+    afficherImageAvecSecours($("dCover"), book);
+  }
+
+  $("detailDialog").showModal();
+}
+
+
+/* =====================================================
+10. FORMULAIRE ET MODIFICATION
+===================================================== */
+
+
+async function ouvrirFormulaire(book = null) {
+
+  livreEnEditionId = book ? book.id : null;
+
+  // Réinitialiser la photo temporaire.
+  photoPersonnelleEnAttente = null;
+photoPersonnelleASupprimer = false;
+
+  if (urlApercuPhotoPersonnelle) {
+    URL.revokeObjectURL(urlApercuPhotoPersonnelle);
+    urlApercuPhotoPersonnelle = null;
+  }
+
+  $("fCoverFile").value = "";
+
+ 
+  $("formTitle").textContent =
+    book ? "Modifier le livre" : "Ajouter un livre";
+
+  $("formDupeAlert").classList.remove("show");
+
+  $("bookDialog").scrollTop = 0;
+  $("bookDialog").querySelector(".form-layout").scrollTop = 0;
+
+  $("fTitre").value = book?.titre || "";
+  $("fAuteur").value = book?.auteur || "";
+  $("fIsbn").value = book?.isbn || "";
+  $("fCoverUrl").value = book?.coverUrl || "";
+  $("fStatut").value = book?.statut || "À lire";
+  $("fSynopsis").value = book?.synopsis || "";
+
+  remplirSelectGenres(book?.genre);
+  remplirCheckboxesSousGenres(book?.sousGenres || ["Aucun"]);
+
+  actualiserApercu();
+
+  $("bookDialog").showModal();
+
+  // RECHARGER LA PHOTO PERSONNELLE DEPUIS INDEXEDDB.
+
+  if (book && CoverDB.db) {
+
+    try {
+
+      const photo = await CoverDB.lire(book.id);
+
+      // Vérifier que le formulaire concerne toujours le même livre.
+      if (livreEnEditionId !== book.id) return;
+
+      if (photo instanceof Blob) {
+
+        photoPersonnelleEnAttente = photo;
+
+        urlApercuPhotoPersonnelle =
+          URL.createObjectURL(photo);
+
+        
+        actualiserApercu();
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Impossible de récupérer la photo personnelle :",
+        error
+      );
+
+     
+    }
+
+  }
+
+  // Remise à zéro du défilement après ouverture.
+
+  requestAnimationFrame(() => {
+
+    const dialog = $("bookDialog");
+    const formulaire = dialog.querySelector(".form-layout");
+
+    dialog.scrollTop = 0;
+    formulaire.scrollTop = 0;
+
+    dialog.scrollTo(0, 0);
+    formulaire.scrollTo(0, 0);
+
+  });
+
+}
+
+
+function verifierDoublonFormulaire() {
+  const titre = norm($("fTitre").value);
+  const auteur = norm($("fAuteur").value);
+  const alertBox = $("formDupeAlert");
+
+  if (!titre || !auteur) {
+    alertBox.classList.remove("show");
+    return;
+  }
+
+  const found = livres.find(l =>
+    norm(l.titre) === titre &&
+    norm(l.auteur) === auteur &&
+    l.id !== livreEnEditionId
+  );
+
+  if (found) {
+    alertBox.textContent = `Attention : "${found.titre}" par ${found.auteur} existe déjà dans ton catalogue.`;
+    alertBox.classList.add("show");
+  } else {
+    alertBox.classList.remove("show");
+  }
+}
+
+/* =====================================================
+ENREGISTREMENT D'UN LIVRE AVEC PHOTO PERSONNELLE
+===================================================== */
+
+async function enregistrerLivreDepuisFormulaire(event) {
+
+  event.preventDefault();
+
+  try {
+
+    const sousGenresCoches = [
+      ...document.querySelectorAll(
+        'input[name="fSousGenreItem"]:checked'
+      )
+    ].map(i => i.value);
+
+    const payload = {
+
+      id: livreEnEditionId || makeId(),
+
+      titre: $("fTitre").value,
+      auteur: $("fAuteur").value,
+      genre: $("fGenre").value,
+
+      sousGenres: normaliserSousGenres(sousGenresCoches),
+
+      isbn: $("fIsbn").value,
+      coverUrl: $("fCoverUrl").value,
+      statut: $("fStatut").value,
+      synopsis: $("fSynopsis").value
+
+    };
+
+    const normalise = normaliserLivre(payload);
+
+       // Enregistrer ou supprimer la photo personnelle.
+
+    if (!CoverDB.db) {
+      throw new Error("Le stockage des photos n'est pas disponible.");
+    }
+
+    if (photoPersonnelleASupprimer) {
+
+      await CoverDB.supprimer(normalise.id);
+
+    } else if (photoPersonnelleEnAttente) {
+
+      await CoverDB.enregistrer(
+        normalise.id,
+        photoPersonnelleEnAttente
+      );
+
+    }
+
+    // Ajouter ou modifier le livre.
+
+    if (livreEnEditionId) {
+
+      const index = livres.findIndex(
+        x => x.id === livreEnEditionId
+      );
+
+      if (index !== -1) {
+        livres[index] = normalise;
+      }
+
+    } else {
+
+      livres.unshift(normalise);
+
+    }
+
+    // Sauvegarder le catalogue.
+
+    sauvegarder();
+
+    // Nettoyer la photo temporaire.
+
+    photoPersonnelleEnAttente = null;
+
+    if (urlApercuPhotoPersonnelle) {
+
+      URL.revokeObjectURL(urlApercuPhotoPersonnelle);
+
+      urlApercuPhotoPersonnelle = null;
+
+    }
+
+    // Actualiser Bookflix.
+
+    rendre();
+
+    $("bookDialog").close();
+
+  } catch (error) {
+
+    console.error("Erreur d'enregistrement :", error);
+
+    alert(
+      "Impossible d'enregistrer le livre ou sa photo. " +
+      "Vérifie le stockage disponible et réessaie."
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+11. IMPORT / EXPORT JSON
+===================================================== */
+
+
+function blobEnDataURL(blob) {
+
+  return new Promise((resolve, reject) => {
+
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+
+    reader.readAsDataURL(blob);
+
+  });
+
+}
+
+
+async function exporterJson() {
+
+  try {
+
+    // Récupérer toutes les photos personnelles.
+    const photosStockees = await CoverDB.lireToutes();
+
+    // Convertir les photos pour les intégrer au JSON.
+    const photos = await Promise.all(
+      photosStockees.map(async photo => ({
+        id: photo.id,
+        image: await blobEnDataURL(photo.image)
+      }))
+    );
+
+    // Construire la sauvegarde complète.
+    const data = JSON.stringify({
+
+      version: 5,
+
+      dateExport: new Date().toISOString(),
+
+      genres: genresDisponibles,
+
+      sousGenres: sousGenresDisponibles,
+
+      livres,
+
+      photos
+
+    }, null, 2);
+
+    // Télécharger le fichier.
+    const blob = new Blob(
+      [data],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+      `bookflix-sauvegarde-complete-${new Date().toISOString().slice(0, 10)}.json`;
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  } catch (error) {
+
+    console.error("Erreur lors de l'export :", error);
+
+    alert(
+      "Impossible de créer la sauvegarde complète. Vérifie le stockage des photos."
+    );
+
+  }
+
+}
+
+
+async function importerJson(event) {
+
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = async e => {
+
+    try {
+
+      const parsed = JSON.parse(e.target.result);
+      const rawList = Array.isArray(parsed) ? parsed : parsed?.livres;
+
+      if (!Array.isArray(rawList)) {
+        throw new Error("Format JSON invalide");
+      }
+
+      if (!CoverDB.db) {
+        throw new Error("Le stockage des photos est indisponible.");
+      }
+
+      // 1. Récupérer les catégories
+      const importGenres = Array.isArray(parsed.genres)
+        ? parsed.genres
+        : [];
+
+      const importSousGenres = Array.isArray(parsed.sousGenres)
+        ? parsed.sousGenres
+        : [];
+
+      importGenres.forEach(g => assurerGenre(g));
+      importSousGenres.forEach(sg => assurerSousGenre(sg));
+
+      // 2. Préparer les livres
+      const idsImportes = new Set();
+
+      const newBooks = rawList
+        .map(normaliserLivre)
+        .filter(l => {
+
+          if (!l.titre || !l.auteur) return false;
+
+          if (idsImportes.has(l.id)) return false;
+
+          idsImportes.add(l.id);
+
+          return true;
+
+        });
+
+      const fusionner = $("mergeImportCheckbox").checked;
+
+      let livresAjoutes;
+
+      if (fusionner) {
+
+        const existingIds = new Set(livres.map(x => x.id));
+
+        livresAjoutes = newBooks.filter(
+          b => !existingIds.has(b.id)
+        );
+
+      } else {
+
+        livresAjoutes = newBooks;
+
+      }
+
+      // 3. Préparer les photos personnelles
+      const photosImportees = Array.isArray(parsed.photos)
+        ? parsed.photos
+        : [];
+
+      const idsLivresAutorises = new Set(
+        livresAjoutes.map(b => b.id)
+      );
+
+      const photosPreparees = [];
+
+      for (const photo of photosImportees) {
+
+        if (!photo || !idsLivresAutorises.has(String(photo.id))) {
+          continue;
+        }
+
+        if (typeof photo.image !== "string" ||
+            !photo.image.startsWith("data:image/")) {
+          continue;
+        }
+
+        const response = await fetch(photo.image);
+        const blob = await response.blob();
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(blob.type)) {
+          continue;
+        }
+
+        if (blob.size > 12 * 1024 * 1024) {
+          throw new Error("Une photo dépasse la limite de 12 Mo.");
+        }
+
+        photosPreparees.push({
+          id: String(photo.id),
+          image: blob
+        });
+
+      }
+
+      // 4. Restaurer les photos dans IndexedDB
+
+      if (!fusionner) {
+
+        // En remplacement, supprimer les anciennes photos.
+        const anciennesPhotos = await CoverDB.lireToutes();
+
+        for (const photo of anciennesPhotos) {
+          await CoverDB.supprimer(photo.id);
+        }
+
+      }
+
+      for (const photo of photosPreparees) {
+
+        await CoverDB.enregistrer(
+          photo.id,
+          photo.image
+        );
+
+      }
+
+      // 5. Mettre à jour le catalogue
+
+      if (fusionner) {
+
+        livres.push(...livresAjoutes);
+
+      } else {
+
+        livres = newBooks;
+
+      }
+
+      // 6. Sauvegarder les données
+
+      sauvegarder();
+
+      remplirSelectGenres();
+      remplirCheckboxesSousGenres();
+      remplirCheckboxesRechercheAffinee();
+
+      afficherGenresPopup();
+      afficherSousGenresPopup();
+
+      rendre();
+
+      // 7. Afficher le résultat
+
+      $("importSuccessMessage").textContent =
+        `${livresAjoutes.length} livre(s) importé(s) et ` +
+        `${photosPreparees.length} photo(s) personnelle(s) restaurée(s).`;
+
+      $("importSuccessDialog").showModal();
+
+    } catch (err) {
+
+      console.error("Erreur lors de l'import :", err);
+
+      alert("Erreur lors de l'import : " + err.message);
+
+    } finally {
+
+      event.target.value = "";
+
+    }
+
+  };
+
+  reader.readAsText(file);
+
+}
+
+
+/* =====================================================
+12. ÉCOUTEURS D'ÉVÉNEMENTS
+===================================================== */
+
+function initialiserEcouteurs() {
+
+  // Confirmation de réussite de l'import JSON
+
+  $("closeImportSuccessBtn").addEventListener("click", () => {
+    $("importSuccessDialog").close();
+  });
+
+// Gestion de la fenêtre de confirmation
+$("cancelDeleteBtn").addEventListener("click", () => {
+  $("confirmDeleteDialog").close();
+});
+
+
+
+  // Recherche et tri
+  $("searchInput").addEventListener("input", rendre);
+  $("statusFilter").addEventListener("change", rendre);
+  $("sortSelect").addEventListener("change", rendre);
+
+
+  // Ajout et modification
+  $("openAddBtn").addEventListener("click", () => ouvrirFormulaire(null));
+
+ const closeBookBtn = document.getElementById("closeBookBtn");
+
+if (closeBookBtn) {
+  closeBookBtn.addEventListener("click", () => {
+    $("bookDialog").close();
+  });
+}
+
+$("bookForm").addEventListener("submit", enregistrerLivreDepuisFormulaire);
+
+
+// =====================================================
+// GESTION DES GENRES ET SOUS-GENRES
+// DEPUIS LE FORMULAIRE
+// =====================================================
+
+$("manageGenresBtn").addEventListener("click", () => {
+
+  afficherGenresPopup();
+  $("manageGenresDialog").showModal();
+
+});
+
+$("manageSousGenresBtn").addEventListener("click", () => {
+
+  afficherSousGenresPopup();
+  $("manageSousGenresDialog").showModal();
+
+});
+
+$("closeManageGenresBtn").addEventListener("click", () => {
+  $("manageGenresDialog").close();
+});
+
+$("closeManageSousGenresBtn").addEventListener("click", () => {
+  $("manageSousGenresDialog").close();
+});
+
+$("saveNewGenreBtn").addEventListener("click", () => {
+  ajouterCategorieDepuisPopup("genre");
+});
+
+$("saveNewSousGenreBtn").addEventListener("click", () => {
+  ajouterCategorieDepuisPopup("sousGenre");
+});
+
+// Suppression des catégories
+
+document.querySelectorAll(
+  "#manageGenresDialog, #manageSousGenresDialog"
+).forEach(dialog => {
+
+  dialog.addEventListener("click", event => {
+
+    const btn = event.target.closest("[data-popup-delete]");
+
+    if (!btn) return;
+
+    supprimerCategorieDepuisPopup(
+      btn.dataset.popupDelete,
+      btn.dataset.name
+    );
+
+  });
+
+});
+
+  // Mise à jour automatique des couvertures et doublons
+  $("fTitre").addEventListener("input", () => {
+    actualiserApercu();
+    verifierDoublonFormulaire();
+  });
+
+  $("fAuteur").addEventListener("input", verifierDoublonFormulaire);
+  $("fIsbn").addEventListener("input", actualiserApercu);
+  $("fCoverUrl").addEventListener("input", actualiserApercu);
+
+// Sélection d'une photo personnelle
+$("fCoverFile").addEventListener(
+  "change",
+  gererSelectionPhotoPersonnelle
+);
+
+// Clic sur l'aperçu de la couverture
+$("coverPreview").addEventListener("click", () => {
+
+  // Si une photo personnelle existe
+  if (photoPersonnelleEnAttente instanceof Blob) {
+
+    $("photoActionDialog").showModal();
+
+  } else {
+
+    // Sinon, ouvrir directement les photos de l'ordinateur
+    $("fCoverFile").click();
+
+  }
+
+});
+
+// =====================================================
+// GESTION DE LA PHOTO PERSONNELLE
+// =====================================================
+
+// Ouvrir la fenêtre de choix si une photo existe.
+$("fCoverFile").addEventListener("click", event => {
+
+  // Autoriser l'ouverture du sélecteur lors d'un remplacement.
+  if (forcerOuvertureSelecteurPhoto) {
+    forcerOuvertureSelecteurPhoto = false;
+    return;
+  }
+
+  if (!(photoPersonnelleEnAttente instanceof Blob)) return;
+
+  event.preventDefault();
+
+  $("photoActionDialog").showModal();
+
+});
+
+// REMPLACER LA PHOTO
+$("replacePhotoBtn").addEventListener("click", () => {
+
+  $("photoActionDialog").close();
+
+  photoPersonnelleASupprimer = false;
+
+  $("fCoverFile").value = "";
+
+  // Autoriser le clic à ouvrir le sélecteur.
+  forcerOuvertureSelecteurPhoto = true;
+
+  $("fCoverFile").click();
+
+});
+
+// SUPPRIMER LA PHOTO
+$("deletePhotoBtn").addEventListener("click", () => {
+
+  $("photoActionDialog").close();
+
+  photoPersonnelleASupprimer = true;
+  photoPersonnelleEnAttente = null;
+
+  if (urlApercuPhotoPersonnelle) {
+    URL.revokeObjectURL(urlApercuPhotoPersonnelle);
+    urlApercuPhotoPersonnelle = null;
+  }
+
+  $("fCoverFile").value = "";
+
+  // Actualiser l'aperçu avec la couverture de secours.
+  actualiserApercu();
+
+});
+
+
+// ANNULER
+$("cancelPhotoBtn").addEventListener("click", () => {
+
+  $("photoActionDialog").close();
+
+});
+
+  // GESTION AUTOMATIQUE DE LA CASE AUCUN
+  $("fSousGenresContainer").addEventListener(
+    "change",
+    gererSelectionSousGenres
+  );
+
+
+  // Ouverture des fiches détaillées
+  $("app").addEventListener("click", event => {
+    const card = event.target.closest(".card");
+    if (card) ouvrirDetails(card.dataset.id);
+  });
+
+  $("app").addEventListener("keydown", event => {
+    const card = event.target.closest(".card");
+
+    if (
+      card &&
+      (event.key === "Enter" || event.key === " ")
+    ) {
+      event.preventDefault();
+      ouvrirDetails(card.dataset.id);
+    }
+  });
+
+
+  // Fermeture des détails
+  $("closeDetailBtn").addEventListener("click", () => {
+    $("detailDialog").close();
+  });
+
+
+  // Modification d'un livre
+  $("editBtn").addEventListener("click", () => {
+    $("detailDialog").close();
+
+    const book = livres.find(x => x.id === livreActifId);
+
+    if (book) ouvrirFormulaire(book);
+  });
+
+
+  // Suppression d'un livre
+  
+$("deleteBtn").addEventListener("click", () => {
+
+  demanderConfirmation(
+    "Voulez-vous vraiment supprimer ce livre ?",
+    () => {
+
+      livres = livres.filter(x => x.id !== livreActifId);
+
+      sauvegarder();
+      rendre();
+
+      $("detailDialog").close();
+
+    }
+  );
+
+});
+
+
+
+  // Import et export
+  $("exportBtn").addEventListener("click", exporterJson);
+  $("importInput").addEventListener("change", importerJson);
+
+
+  // Recherche affinée
+  $("openRefinedSearchBtn").addEventListener("click", () => {
+    remplirCheckboxesRechercheAffinee();
+    $("refinedSearchDialog").showModal();
+  });
+
+  $("closeRefinedSearchBtn").addEventListener("click", () => {
+    $("refinedSearchDialog").close();
+  });
+
+
+  // Application des filtres
+  $("applyRefinedSearchBtn").addEventListener("click", () => {
+
+    filtresGenresActifs = [
+      ...document.querySelectorAll('input[name="refGenreItem"]:checked')
+    ].map(i => i.value);
+
+    filtresSousGenresActifs = [
+      ...document.querySelectorAll('input[name="refSousGenreItem"]:checked')
+    ].map(i => i.value);
+
+    $("refinedSearchDialog").close();
+    rendre();
+  });
+
+
+  // Réinitialisation des filtres
+  $("resetRefinedSearchBtn").addEventListener("click", () => {
+    filtresGenresActifs = [];
+    filtresSousGenresActifs = [];
+
+    remplirCheckboxesRechercheAffinee();
+    rendre();
+  });
+
+
+   // Gestion des catégories depuis la recherche affinée
+
+  $("openManageGenresFromSearch").addEventListener("click", () => {
+    afficherGenresPopup();
+    $("manageGenresDialog").showModal();
+  });
+
+  $("openManageSousGenresFromSearch").addEventListener("click", () => {
+    afficherSousGenresPopup();
+    $("manageSousGenresDialog").showModal();
+  });
+
+
+  // Suppression des catégories
+  $("refinedSearchDialog").addEventListener("click", event => {
+    const btn = event.target.closest("button[data-delete-category]");
+
+    if (!btn) return;
+
+    supprimerCategorie(
+      btn.dataset.deleteCategory,
+      btn.dataset.name
+    );
+  });
+}
+
+
+/* =====================================================
+13. INITIALISATION DE BOOKFLIX
+===================================================== */
+
+async function demarrer() {
+
+  // Initialiser le stockage des photos.
+  await initialiserCoverDB();
+
+  genresDisponibles = chargerGenres();
+  sousGenresDisponibles = chargerSousGenres();
+
+  livres = chargerLivres();
+
+  remplirSelectGenres();
+  remplirCheckboxesSousGenres();
+
+  initialiserEcouteurs();
+
+  rendre();
+
+}
+
+document.addEventListener("DOMContentLoaded", demarrer);
+
+
+/* =====================================================
+FIN DU SCRIPT BOOKFLIX
+===================================================== */
 </script>
+
 </body>
 </html>
