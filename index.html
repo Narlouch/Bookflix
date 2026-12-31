@@ -3844,6 +3844,42 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+  window.transférerBookflixVersFirebase = async function() {
+
+  if (!auth.currentUser) {
+    throw new Error("Veuillez vous connecter à Firebase.");
+  }
+
+  const donnees = window.BookflixSync?.lireDonnees();
+
+  if (!donnees || !Array.isArray(donnees.livres)) {
+    throw new Error("Données Bookflix introuvables.");
+  }
+
+  if (donnees.livres.length === 0) {
+    throw new Error("La bibliothèque locale est vide. Transfert annulé.");
+  }
+
+  const reference = doc(db, "bibliotheques", auth.currentUser.uid);
+
+  const existant = await getDoc(reference);
+
+  if (existant.exists()) {
+    throw new Error(
+      "Une bibliothèque existe déjà dans Firebase. Aucun remplacement effectué."
+    );
+  }
+
+  await setDoc(reference, {
+    livres: donnees.livres,
+    genres: donnees.genres,
+    sousGenres: donnees.sousGenres,
+    dateSynchronisation: new Date().toISOString()
+  });
+
+  return donnees.livres.length;
+};
+  
 console.log("Firebase connecté !");
 
 // Connexion manuelle de l'utilisateur.
