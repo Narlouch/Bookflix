@@ -4063,6 +4063,12 @@ window.connecterBookflix = async function(email, motDePasse) {
   return await signInWithEmailAndPassword(auth, email, motDePasse);
 };
 
+// Déconnexion Firebase
+window.deconnecterBookflix = async function() {
+  await signOut(auth);
+  return true;
+};
+  
 // Lecture de la bibliothèque Firebase
 window.lireBibliothequeFirebase = async function() {
   if (!auth.currentUser) {
