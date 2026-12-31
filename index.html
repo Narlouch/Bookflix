@@ -1445,6 +1445,13 @@ let urlApercuPhotoPersonnelle = null;
 let filtresGenresActifs = [];
 let filtresSousGenresActifs = [];
 
+  window.BookflixSync = {
+  lireDonnees: () => ({
+    livres,
+    genres: genresDisponibles,
+    sousGenres: sousGenresDisponibles
+  })
+};
 
 /* =====================================================
 2. OUTILS GÉNÉRAUX
