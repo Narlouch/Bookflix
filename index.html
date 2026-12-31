@@ -3883,18 +3883,59 @@ document.addEventListener("DOMContentLoaded", () => {
   `;
 
   // Bouton connexion
-  const bouton = document.createElement("button");
-  bouton.textContent = "Connexion Firebase";
+  // Bouton connexion avec voyant d'état Firebase
+const bouton = document.createElement("button");
 
-  bouton.style.cssText = `
-    padding:9px 12px;
-    background:#263b68;
-    color:#ffffff;
-    border:0;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:bold;
-  `;
+bouton.style.cssText = `
+  position:relative;
+  padding:9px 25px 9px 12px;
+  background:#263b68;
+  color:#ffffff;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+`;
+
+bouton.textContent = "Connexion Firebase";
+
+// Voyant de connexion
+const voyantFirebase = document.createElement("span");
+
+voyantFirebase.style.cssText = `
+  position:absolute;
+  top:5px;
+  right:6px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#ef4444;
+  border:1px solid #ffffff;
+  box-shadow:0 0 4px rgba(0,0,0,.4);
+`;
+
+bouton.appendChild(voyantFirebase);
+
+// Actualisation automatique du voyant
+function actualiserVoyantFirebase() {
+
+  const connecte = window.bookflixUtilisateurConnecte === true;
+
+  voyantFirebase.style.background =
+    connecte ? "#22c55e" : "#ef4444";
+
+  voyantFirebase.title =
+    connecte ? "Firebase connecté" : "Firebase déconnecté";
+}
+
+// Écouter les changements de connexion
+window.addEventListener(
+  "bookflix-auth-change",
+  actualiserVoyantFirebase
+);
+
+// État initial
+actualiserVoyantFirebase();
 
   // Bouton déconnexion
   const boutonDeconnexion = document.createElement("button");
