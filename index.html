@@ -1465,11 +1465,8 @@ window.BookflixSync = {
 
     if (
       !Array.isArray(donnees.livres) ||
-      donnees.livres.length !== 208 ||
       !Array.isArray(donnees.genres) ||
-      donnees.genres.length !== 12 ||
-      !Array.isArray(donnees.sousGenres) ||
-      donnees.sousGenres.length !== 12
+      !Array.isArray(donnees.sousGenres)
     ) {
       throw new Error("Vérification des données échouée. Chargement annulé.");
     }
@@ -1501,6 +1498,21 @@ window.BookflixSync = {
         await window.BookflixSync.sauvegarderFirebase(suivant);
       }
     }
+  },
+
+  // Regroupe les modifications rapprochées pour éviter d'envoyer
+  // une sauvegarde Firebase à chaque petite action.
+  programmerSauvegardeFirebase: () => {
+    clearTimeout(window._bookflixSyncTimer);
+    window._bookflixSyncTimer = setTimeout(() => {
+      const donnees = window.BookflixSync.lireDonnees();
+      window.BookflixSync.sauvegarderFirebase(donnees).catch(erreur => {
+        console.error("Bookflix : échec de la sauvegarde Firebase :", erreur);
+        if (typeof afficherErreur === "function") {
+          afficherErreur("La sauvegarde Firebase a échoué. Vérifie ta connexion.");
+        }
+      });
+    }, 700);
   }
 };
 
@@ -1512,47 +1524,21 @@ window.addEventListener("bookflix-firebase-update", (event) => {
   if (Array.isArray(donnees.genres)) genresDisponibles = donnees.genres;
   if (Array.isArray(donnees.sousGenres)) sousGenresDisponibles = donnees.sousGenres;
 
-  if (typeof sauvegarderLocal === "function") {
-    sauvegarderLocal();
+  // Enregistrer localement les données reçues sans les renvoyer aussitôt
+  // vers Firebase (cela évite une boucle de synchronisation).
+  if (typeof Storage !== "undefined") {
+    Storage.set(CONFIG.storage, JSON.stringify(livres));
+    Storage.set(CONFIG.genres, JSON.stringify(genresDisponibles));
+    Storage.set(CONFIG.sousGenres, JSON.stringify(sousGenresDisponibles));
   }
 
-  if (typeof afficherBibliotheque === "function") {
-    afficherBibliotheque();
-  } else if (typeof render === "function") {
-    render();
+  if (typeof remplirSelectGenres === "function") remplirSelectGenres();
+  if (typeof remplirCheckboxesSousGenres === "function") {
+    remplirCheckboxesSousGenres();
   }
+  if (typeof rendre === "function") rendre();
 });
 
-
-  lireDonnees: () => ({
-    livres,
-    genres: genresDisponibles,
-    sousGenres: sousGenresDisponibles
-  }),
-
-  chargerDonneesFirebase: async () => {
-
-    const donnees = await window.lireBibliothequeFirebase();
-
-    if (!donnees) {
-      throw new Error("Aucune bibliothèque trouvée dans Firebase.");
-    }
-
-    if (
-      !Array.isArray(donnees.livres) ||
-      donnees.livres.length !== 208 ||
-      !Array.isArray(donnees.genres) ||
-      donnees.genres.length !== 12 ||
-      !Array.isArray(donnees.sousGenres) ||
-      donnees.sousGenres.length !== 12
-    ) {
-      throw new Error("Vérification des données échouée. Chargement annulé.");
-    }
-
-    return donnees;
-  }
-
-};
 
 /* =====================================================
 2. OUTILS GÉNÉRAUX
@@ -3907,31 +3893,24 @@ window.chargerBibliothequeDepuisFirebase = async function() {
   const donnees =
     await window.BookflixSync.chargerDonneesFirebase();
 
-  // Préparation des données sans modifier le stockage local
   const nouveauxLivres =
     donnees.livres.map(normaliserLivre);
 
-  if (nouveauxLivres.length !== 208) {
-    throw new Error("Le nombre de livres est incorrect.");
-  }
-
   if (nouveauxLivres.some(l => !l.titre || !l.auteur)) {
-    throw new Error("Certains livres sont incomplets. Chargement annulé.");
+    throw new Error("Certains livres sont incomplets.");
   }
 
-  // Remplacement uniquement en mémoire
   livres = nouveauxLivres;
   genresDisponibles = [...donnees.genres];
   sousGenresDisponibles = [...donnees.sousGenres];
 
-  // Actualisation de l'affichage
   remplirSelectGenres();
   remplirCheckboxesSousGenres();
   rendre();
 
   return livres.length;
 };
-  
+
 async function demarrer() {
 
   // Initialiser le stockage des photos.
@@ -3969,7 +3948,7 @@ document.addEventListener("DOMContentLoaded", () => {
     gap:8px;
   `;
 
-  
+ 
   // Bouton connexion avec voyant d'état Firebase
   const bouton = document.createElement("button");
 
@@ -4027,6 +4006,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // État initial
   actualiserVoyantFirebase();
+
 
   // Bouton déconnexion
   const boutonDeconnexion = document.createElement("button");
@@ -4225,6 +4205,7 @@ document.body.appendChild(notification);
 setTimeout(() => {
   notification.remove();
 }, 2500);
+
     } catch (erreur) {
       alert("Erreur de déconnexion : " + erreur.message);
     }
@@ -4418,8 +4399,9 @@ window.transférerBookflixVersFirebase = async function() {
   await window.sauvegarderBibliothequeFirebase(donnees);
   return donnees.livres.length;
 };
+
 </script>
 
-  
+
 </body>
 </html>
