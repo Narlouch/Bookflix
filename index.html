@@ -4010,8 +4010,32 @@ document.addEventListener("DOMContentLoaded", () => {
       fenetre.style.display = "none";
       bouton.textContent = "Connexion Firebase";
 
-      alert("Vous êtes déconnecté de Firebase.");
+      const notification = document.createElement("div");
 
+notification.textContent = "✓ Vous êtes déconnecté de Firebase";
+
+notification.style.cssText = `
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:20000;
+  background:#263b68;
+  color:#ffffff;
+  padding:22px 30px;
+  border:2px solid #d6a84b;
+  border-radius:14px;
+  font-size:17px;
+  font-weight:bold;
+  text-align:center;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);
+`;
+
+document.body.appendChild(notification);
+
+setTimeout(() => {
+  notification.remove();
+}, 2500);
     } catch (erreur) {
       alert("Erreur de déconnexion : " + erreur.message);
     }
