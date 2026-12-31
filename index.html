@@ -1804,9 +1804,19 @@ async function initialiserCoverDB() {
 }
 
 function sauvegarder() {
+
+  // Sauvegarde locale
   Storage.set(CONFIG.storage, JSON.stringify(livres));
   Storage.set(CONFIG.genres, JSON.stringify(genresDisponibles));
   Storage.set(CONFIG.sousGenres, JSON.stringify(sousGenresDisponibles));
+
+  // Synchronisation automatique Firebase
+  if (window.bookflixUtilisateurConnecte === true) {
+
+    window.BookflixSync?.programmerSauvegardeFirebase?.();
+
+  }
+
 }
 
 function chargerListeStockee(key, defaults, obligatoire) {
