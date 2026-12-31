@@ -4153,8 +4153,41 @@ onAuthStateChanged(auth, (utilisateur) => {
 console.log("Firebase connecté !");
 
 // Connexion manuelle
+// Connexion Firebase avec chargement automatique
 window.connecterBookflix = async function(email, motDePasse) {
-  return await signInWithEmailAndPassword(auth, email, motDePasse);
+
+  // Connexion au compte Firebase
+  const resultat = await signInWithEmailAndPassword(
+    auth,
+    email,
+    motDePasse
+  );
+
+  try {
+
+    // Chargement automatique de la bibliothèque
+    const nombre = await window.chargerBibliothequeDepuisFirebase();
+
+    console.log(
+      "Bookflix : " + nombre + " livres chargés depuis Firebase."
+    );
+
+    return resultat;
+
+  } catch (erreur) {
+
+    console.error(
+      "Erreur de chargement Firebase :",
+      erreur
+    );
+
+    // On conserve la connexion mais on signale l'échec du chargement
+    throw new Error(
+      "Connexion réussie, mais chargement des livres impossible : "
+      + erreur.message
+    );
+
+  }
 };
 
 // Déconnexion Firebase
