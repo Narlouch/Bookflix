@@ -3811,7 +3811,40 @@ $("deleteBtn").addEventListener("click", () => {
 /* =====================================================
 13. INITIALISATION DE BOOKFLIX
 ===================================================== */
+// =====================================================
+// CHARGEMENT SECURISE DEPUIS FIREBASE
+// =====================================================
 
+window.chargerBibliothequeDepuisFirebase = async function() {
+
+  const donnees =
+    await window.BookflixSync.chargerDonneesFirebase();
+
+  // Préparation des données sans modifier le stockage local
+  const nouveauxLivres =
+    donnees.livres.map(normaliserLivre);
+
+  if (nouveauxLivres.length !== 208) {
+    throw new Error("Le nombre de livres est incorrect.");
+  }
+
+  if (nouveauxLivres.some(l => !l.titre || !l.auteur)) {
+    throw new Error("Certains livres sont incomplets. Chargement annulé.");
+  }
+
+  // Remplacement uniquement en mémoire
+  livres = nouveauxLivres;
+  genresDisponibles = [...donnees.genres];
+  sousGenresDisponibles = [...donnees.sousGenres];
+
+  // Actualisation de l'affichage
+  remplirSelectGenres();
+  remplirCheckboxesSousGenres();
+  rendre();
+
+  return livres.length;
+};
+  
 async function demarrer() {
 
   // Initialiser le stockage des photos.
