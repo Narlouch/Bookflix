@@ -3814,27 +3814,51 @@ document.addEventListener("DOMContentLoaded", demarrer);
 // =====================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+  
+  // Conteneur des boutons Firebase dans le bandeau supérieur
+  const zoneFirebase = document.createElement("div");
+
+  zoneFirebase.style.cssText = `
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  `;
 
   // Bouton connexion
   const bouton = document.createElement("button");
   bouton.textContent = "Connexion Firebase";
 
   bouton.style.cssText = `
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    z-index:9999;
-    padding:12px 18px;
+    padding:9px 12px;
     background:#263b68;
     color:#ffffff;
     border:0;
-    border-radius:10px;
+    border-radius:8px;
     cursor:pointer;
     font-weight:bold;
   `;
 
-  document.body.appendChild(bouton);
+  // Bouton déconnexion
+  const boutonDeconnexion = document.createElement("button");
+  boutonDeconnexion.textContent = "Déconnexion Firebase";
 
+  boutonDeconnexion.style.cssText = `
+    padding:9px 12px;
+    background:#a83232;
+    color:#ffffff;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+  `;
+
+  // Ajouter les deux boutons dans le bandeau supérieur
+  zoneFirebase.appendChild(bouton);
+  zoneFirebase.appendChild(boutonDeconnexion);
+
+  document.querySelector("header").appendChild(zoneFirebase);
+  
   // Bouton déconnexion
   const boutonDeconnexion = document.createElement("button");
   boutonDeconnexion.textContent = "Déconnexion Firebase";
