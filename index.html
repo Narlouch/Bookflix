@@ -1,9 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bookflix</title>
+<meta name="theme-color" content="#141414">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/bookflix-192.png">
+<link rel="apple-touch-icon" href="icons/bookflix-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bookflix">
+
 
 <style>
 :root {
@@ -4360,6 +4369,18 @@ window.transférerBookflixVersFirebase = async function() {
 
 </script>
 
+
+
+<script>
+// Active l'installation de Bookflix comme application sur l'écran d'accueil.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(error => {
+      console.warn('Bookflix : installation PWA indisponible', error);
+    });
+  });
+}
+</script>
 
 </body>
 </html>
