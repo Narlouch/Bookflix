@@ -3949,12 +3949,11 @@ document.addEventListener("DOMContentLoaded", () => {
   `;
 
  
-  // Bouton connexion avec voyant d'état Firebase
+  // Bouton unique : connexion ou déconnexion Firebase
   const bouton = document.createElement("button");
 
   bouton.style.cssText = `
-    position:relative;
-    padding:9px 25px 9px 12px;
+    padding:9px 12px;
     background:#263b68;
     color:#ffffff;
     border:0;
@@ -3963,67 +3962,26 @@ document.addEventListener("DOMContentLoaded", () => {
     font-weight:bold;
   `;
 
-  // Texte du bouton
-  const texteBouton = document.createElement("span");
-  texteBouton.textContent = "Connexion Firebase";
-  bouton.appendChild(texteBouton);
-
-  // Voyant de connexion
-  const voyantFirebase = document.createElement("span");
-  voyantFirebase.id = "voyantFirebase";
-
-  voyantFirebase.style.cssText = `
-    position:absolute;
-    top:5px;
-    right:6px;
-    width:9px;
-    height:9px;
-    border-radius:50%;
-    background:#ef4444;
-    border:1px solid #ffffff;
-    box-shadow:0 0 4px rgba(0,0,0,.4);
-    pointer-events:none;
-  `;
-
-  bouton.appendChild(voyantFirebase);
-
-  // Actualisation automatique du voyant
-  function actualiserVoyantFirebase() {
+  // Texte et couleur du bouton selon l'état de connexion
+  function actualiserBoutonFirebase() {
     const connecte = window.bookflixUtilisateurConnecte === true;
 
-    voyantFirebase.style.background =
-      connecte ? "#22c55e" : "#ef4444";
+    bouton.textContent =
+      connecte ? "Déconnexion Firebase" : "Connexion Firebase";
 
-    voyantFirebase.title =
-      connecte ? "Firebase connecté" : "Firebase déconnecté";
+    bouton.style.background =
+      connecte ? "#a83232" : "#263b68";
   }
 
-  // Écouter les changements de connexion
   window.addEventListener(
     "bookflix-auth-change",
-    actualiserVoyantFirebase
+    actualiserBoutonFirebase
   );
 
   // État initial
-  actualiserVoyantFirebase();
-
-
-  // Bouton déconnexion
-  const boutonDeconnexion = document.createElement("button");
-  boutonDeconnexion.textContent = "Déconnexion Firebase";
-
-  boutonDeconnexion.style.cssText = `
-    padding:9px 12px;
-    background:#a83232;
-    color:#ffffff;
-    border:0;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:bold;
-  `;
+  actualiserBoutonFirebase();
 
   zoneFirebase.appendChild(bouton);
-  zoneFirebase.appendChild(boutonDeconnexion);
 
   // Recherche du bandeau supérieur
   const bandeau = document.querySelector("header");
@@ -4122,9 +4080,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.body.appendChild(fenetre);
 
-  // Ouvrir la fenêtre
-  bouton.addEventListener("click", () => {
-    fenetre.style.display = "flex";
+  // Un seul bouton : ouvre la connexion ou déconnecte Firebase
+  bouton.addEventListener("click", async () => {
+
+    if (window.bookflixUtilisateurConnecte !== true) {
+      fenetre.style.display = "flex";
+      return;
+    }
+
+    try {
+      await window.deconnecterBookflix();
+
+      fenetre.style.display = "none";
+
+      const notification = document.createElement("div");
+      notification.textContent =
+        "✓ Vous êtes déconnecté de Firebase";
+
+      notification.style.cssText = `
+        position:fixed;
+        top:50%;
+        left:50%;
+        transform:translate(-50%,-50%);
+        z-index:20000;
+        background:#263b68;
+        color:#ffffff;
+        padding:22px 30px;
+        border:2px solid #d6a84b;
+        border-radius:14px;
+        font-size:17px;
+        font-weight:bold;
+        text-align:center;
+        box-shadow:0 8px 30px rgba(0,0,0,.5);
+      `;
+
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.remove();
+      }, 2500);
+
+    } catch (erreur) {
+      alert("Erreur de déconnexion : " + erreur.message);
+    }
   });
 
   // Fermer la fenêtre
@@ -4170,46 +4168,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-  // Déconnexion
-  boutonDeconnexion.addEventListener("click", async () => {
-
-    try {
-      await window.deconnecterBookflix();
-
-      fenetre.style.display = "none";
-      bouton.firstChild.textContent = "Connexion Firebase";
-
-      const notification = document.createElement("div");
-
-notification.textContent = "✓ Vous êtes déconnecté de Firebase";
-
-notification.style.cssText = `
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  z-index:20000;
-  background:#263b68;
-  color:#ffffff;
-  padding:22px 30px;
-  border:2px solid #d6a84b;
-  border-radius:14px;
-  font-size:17px;
-  font-weight:bold;
-  text-align:center;
-  box-shadow:0 8px 30px rgba(0,0,0,.5);
-`;
-
-document.body.appendChild(notification);
-
-setTimeout(() => {
-  notification.remove();
-}, 2500);
-
-    } catch (erreur) {
-      alert("Erreur de déconnexion : " + erreur.message);
-    }
-  });
 
 });
 
